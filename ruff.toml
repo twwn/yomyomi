@@ -1,0 +1,34 @@
+line-length = 120
+target-version = "py314"
+extend-include = ["bin/yomyomi", "bin/yomyomi-update"]
+
+[format]
+skip-magic-trailing-comma = true  # what fits into a line stands in one
+
+[lint]
+preview = true
+explicit-preview-rules = true  # only those named here
+select = ["F", "I", "E4", "E7", "E9", "B", "UP", "C4", "PIE", "SIM", "PERF", "FURB", "RUF", "PLE", "PLW", "RET", "ISC", "FLY", "PGH", "EXE", "LOG", "S", "C901", "PLW1514"]
+ignore = [
+    "B008",     # lambda d=...: the value of now
+    "B023",     # functions made in a loop and used in it
+    "B905",     # zip() without strict= where the lengths differ on purpose
+    "E741",     # l is a line
+    "PLW0603",  # `global` in two places
+    "PLW1510",  # subprocess.run() without check=: what it returned is looked at, or does not matter
+    "PLW2901",  # a loop's variable made better in the loop
+    "RUF001", "RUF002", "RUF003",  # full-width signs are meant
+    "S404", "S603", "S607",  # programs are called by their name, with a list, never through a shell
+    "SIM108",   # a long condition stays an if
+    "SIM905",   # "one two three".split() for lists of words
+]
+
+[lint.mccabe]
+max-complexity = 20
+
+[lint.isort]
+split-on-trailing-comma = false  # goes with skip-magic-trailing-comma
+
+[lint.per-file-ignores]
+"{bin/yomyomi,share/yomyomi/*.py}" = ["E402"]  # their folder comes into sys.path first
+"test/*.py" = ["E402", "S101"]

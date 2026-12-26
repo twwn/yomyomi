@@ -1,0 +1,3 @@
+# What the job "lint" in tests.yml looks at the code with.
+mypy
+ruff

@@ -1,0 +1,12 @@
+[Unit]
+Description=Look for updates of yomyomi (about 100 kB; installs nothing)
+StartLimitIntervalSec=1d
+StartLimitBurst=6
+Documentation=man:yomyomi-update(1)
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/yomyomi-update --notify
+# No network: try again
+Restart=on-failure
+RestartSec=20min

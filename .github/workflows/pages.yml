@@ -1,0 +1,70 @@
+name: Pages
+
+# The documentation as a website, https://twwn.github.io/yomyomi/, with the theme Just the Docs.
+# .github/pages/ has its settings and colours, .github/scripts/pages.sh puts the pages beside them.
+# In the repository's settings, Pages, the source has to be "GitHub Actions".
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "*.md"
+      - "docs/**"
+      - "examples/**"
+      - "share/yomyomi/yomyomi.svg"
+      - ".github/pages/**"
+      - ".github/scripts/pages.sh"
+      - ".github/workflows/pages.yml"
+  pull_request:
+    paths:
+      - "*.md"
+      - "docs/**"
+      - "examples/**"
+      - "share/yomyomi/yomyomi.svg"
+      - ".github/pages/**"
+      - ".github/scripts/pages.sh"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+# A deployment is never cut off halfway
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: .github/scripts/pages.sh site
+      - uses: actions/jekyll-build-pages@44a6e6beabd48582f863aeeb6cb2151cc1716697 # v1.0.13
+        with:
+          source: site
+          destination: _site
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+
+  deploy:
+    # For a private repository Pages needs a paid plan
+    if: github.event.repository.visibility == 'public' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+        id: deployment

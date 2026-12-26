@@ -1,0 +1,14 @@
+# For ~/.config/yomyomi/settings.toml. Keep only what you want to change:
+# https://github.com/twwn/yomyomi/blob/main/docs/settings.md
+
+# These stand above the first [lookup…]
+# languages = ["ja"]
+# font = "Inter"
+
+# A click opens GoldenDict. Without it: click in place of shift
+[lookup.ja]
+shift = {name = "Jisho", run = ["xdg-open", "https://jisho.org/search/{word}"]}
+kanji = {name = "Jisho", run = ["xdg-open", "https://jisho.org/search/{word}%20%23kanji"]}
+
+[lookup.he]
+shift = {name = "Pealim", run = ["xdg-open", "https://www.pealim.com/search/?q={word}"]}

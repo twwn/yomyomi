@@ -1,0 +1,159 @@
+#!/usr/bin/python3
+"""yomyomi: read Japanese or Hebrew text on the screen.
+
+Select an area; a window shows the text with furigana or nikud, each word with
+its dictionary form, grammar and meaning, then a translation and grammar notes
+from a local LLM. Space reads aloud.
+
+  yomyomi                 select an area of the screen (slurp)
+  yomyomi -p              use the text marked with the mouse
+  yomyomi -t TEXT         use TEXT
+  yomyomi -i FILE         use an image file
+  yomyomi -l ja|he ...    set the language instead of detecting it
+  yomyomi -d v|h|auto ... Japanese runs vertically, horizontally, or detect it;
+                          kept for later calls, like the d key
+  yomyomi --quit          end the background process now
+
+Keys in the window: Space speak or stop, v female or male voice, e edit the
+text, c copy it, l read it as the other language, d read Japanese in the other
+direction, Escape or q close; Tab and Enter reach everything that can be
+clicked. t hides or shows the translation, so that one can try without it first.
+F and G make the text smaller and larger. In a text of several sentences the note
+behind each one speaks it alone.
+a asks the language model about the text: about the word under the mouse, or what
+is marked. While the question is written, a click on a word adds it.
+m explains a Hebrew text with the other language model, if there are two: Gemma
+(preset, fast) or DictaLM (made for Hebrew, slow).
+f hides or shows the furigana, k shows the kanji of words written in kana.
+r asks the language model for another answer, R shows the one before.
+C copies with furigana for Anki, Ctrl+c what is marked.
+The voice, the direction, the size, t, f, k and m stay until they are changed:
+the buttons show the voice, the direction and m. d goes on from the wrong
+direction to the right one to automatic.
+
+A click on a word opens it in GoldenDict. ~/.config/yomyomi/settings.toml can
+name other programs or websites, more of them for clicks with Shift and Ctrl, and
+one for the single kanji beside a word.
+
+Japanese words show their pitch accent: the line runs over the high part, and
+the pitch falls where it bends down.
+
+In mpv, Ctrl+u shows what is said in a Japanese or Hebrew video as text over the
+picture, with the same words and notes while it is paused: see
+~/.config/mpv/scripts/yomyomi.lua and strip.py. yomyomi-subs VIDEO... does the
+hearing and the translation beforehand and writes subtitle files.
+
+One process keeps the models loaded for 15 minutes after the window closes.
+In ~/.local/share/yomyomi, worker.py does the work, yomi/window.py is the window
+and page.html its content. Updates: yomyomi-update looks for them, weekly if
+its timer is enabled; the button "Updates" shows them.
+"""
+
+import argparse
+import os
+import signal
+import subprocess
+import sys
+import tempfile
+
+# the variable is for trials on a copy
+BASE = os.environ.get("YOMYOMI_BASE") or os.path.expanduser("~/.local/share/yomyomi")
+sys.path.insert(0, BASE)
+from yomi import log
+from yomi.desktop import LANGUAGES, direction, wake
+from yomi.version import VERSION
+
+NOTIFY = ["notify-send", "-a", "yomyomi", "-i", f"{BASE}/yomyomi.svg"]  # mako knows only the system's icons by name
+
+
+def options(argv):
+    p = argparse.ArgumentParser(
+        prog="yomyomi", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
+    g = p.add_mutually_exclusive_group()
+    g.add_argument("-p", "--primary", action="store_true", help="use the text marked with the mouse")
+    g.add_argument("-t", "--text", help="use TEXT")
+    g.add_argument("-i", "--image", help="use an image file")
+    g.add_argument("--quit", action="store_true", help="end the background process")
+    p.add_argument("-l", "--lang", choices=LANGUAGES, help="language of the text")
+    p.add_argument("-d", "--direction", choices=("v", "h", "auto"), help="direction of Japanese text, from now on")
+    p.add_argument("--version", action="version", version=f"%(prog)s {VERSION}")
+    p.add_argument("--area", help=argparse.SUPPRESS)  # position of a captured image
+    return p.parse_args(argv)
+
+
+def select():
+    """An area of the screen, None if slurp cannot work on this desktop. It crashes now and then when it starts on sway
+    with an input method such as fcitx5, before it shows anything (https://github.com/emersion/slurp/pull/190): then once
+    more."""
+    for _ in range(5):
+        # it reads areas from a stdin that is no terminal, for ever if a desktop leaves that open
+        r = subprocess.run(["slurp"], stdin=subprocess.DEVNULL, capture_output=True, text=True)
+        if r.returncode != -signal.SIGSEGV:
+            break
+    if r.returncode:
+        if "cancelled" in r.stderr:  # Escape
+            sys.exit(0)
+        if "layer_shell" in r.stderr:  # GNOME
+            return None
+        wrong = r.stderr.strip() or f"it ended with {r.returncode}"
+        subprocess.run([*NOTIFY, "yomyomi", f"slurp: {wrong}"])
+        sys.exit(1)
+    return r.stdout.strip()
+
+
+def request(args):
+    """Turn the options into ones the running instance can use."""
+    if args.direction:
+        direction(args.direction)
+    lang = ["-l", args.lang] if args.lang else []
+    if args.quit:
+        return ["--quit"]
+    if args.text is not None:
+        if not args.text.strip():
+            sys.exit("yomyomi: there is no text")
+        return [f"--text={args.text}", *lang]  # in one piece: it may begin with "-"
+    if args.image is not None:
+        if not os.access(args.image, os.R_OK):
+            sys.exit(f"yomyomi: cannot read {args.image}")
+        return ["-i", os.path.abspath(args.image), *(["--area", args.area] if args.area else []), *lang]
+    if args.primary:
+        r = subprocess.run(["wl-paste", "-p", "-n", "-t", "text"], capture_output=True, text=True)
+        if r.returncode or not r.stdout.strip():
+            subprocess.run([*NOTIFY, "yomyomi", "No text is marked"])
+            sys.exit(1)
+        return [f"--text={r.stdout}", *lang]
+    from yomi import capture
+
+    area = select()
+    fd, path = tempfile.mkstemp(prefix="yomyomi.", suffix=".png", dir=os.environ.get("XDG_RUNTIME_DIR"))
+    os.close(fd)
+    wrong = None
+    try:
+        there = capture.take(area, path)
+    except OSError as e:
+        there, wrong = False, e
+    if not there:
+        os.remove(path)
+        if wrong:
+            subprocess.run([*NOTIFY, "yomyomi", f"No picture of the screen: {wrong}"])
+        sys.exit(1 if wrong else 0)  # 0: Escape
+    return ["-i", path, "--area", area or "unknown", *lang]
+
+
+def main():
+    args = options(sys.argv[1:])
+    given = args.quit or args.primary or args.text is not None or args.image is not None
+    loading = None if given else wake(args.lang)
+    argv = request(args)
+    from yomi.window import run  # GTK, not before an area is selected
+
+    status = run(argv, options, f"{os.path.dirname(os.path.abspath(__file__))}/yomyomi-update")
+    if loading:  # another process has the window, and this one may end only when the model is there
+        loading.join()
+    return status
+
+
+if __name__ == "__main__":
+    log.begin()
+    sys.exit(main())

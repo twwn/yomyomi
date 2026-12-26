@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy"
+ content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<style>
+:root { --bg:#000; --surface:#1c1c1c; --sel:#48453c; --dim:#958f84; --fg:#d8d2c4;
+        --warn:#fea63c; --urgent:#fe6d8b; --info:#61a3e6; --prefix:#7cced2; --fem:#e787d3;
+        --hebrew:"Frank Ruhl Libre","Noto Serif Hebrew",serif; }  /* its vowel signs are larger than those of a sans-serif font */
+/* Colours carry one meaning each: --info pitch in Japanese and masculine nouns in Hebrew,
+   --fem feminine nouns, --prefix letters in front of a Hebrew word, --warn its root, --urgent errors. */
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--fg); font:17px/1.45 "@FONT@","Noto Sans",sans-serif; }
+header { position:sticky; top:0; background:var(--bg); border-bottom:1px solid var(--surface);
+         padding:8px 16px; display:flex; gap:6px; align-items:center; z-index:1; }
+button { background:var(--surface); color:var(--fg); border:0; padding:5px 12px; font:inherit; font-size:15px; }
+button:hover { background:var(--sel); } button:focus-visible { outline:2px solid var(--fg); outline-offset:-2px; }
+[tabindex]:focus-visible { outline:2px solid var(--fg); outline-offset:1px; }
+#status { margin-left:auto; color:var(--dim); font-size:15px; text-align:right; }
+#status.error { color:var(--urgent); }
+main { padding:14px 20px 28px; }
+#shot { display:block; max-width:100%; max-height:42vh; margin:0 0 14px; opacity:.9; }
+main.left { display:grid; grid-template-columns:auto minmax(0,1fr); gap:22px; }
+main.left #shot { position:sticky; top:62px; max-width:50vw; max-height:calc(100vh - 80px); }
+.ja { font-family:"Noto Sans CJK JP",sans-serif; }
+.he { font-family:var(--hebrew); font-weight:500; }
+#text { font-size:30px; line-height:1.9; margin-bottom:6px; }
+#text.he { font-size:34px; line-height:1.7; }
+#text p { margin:0 0 .3em; }
+rt { font-size:.45em; color:var(--dim); } .bare rt { display:none; }
+/* Not part of the text, so that it is marked and copied as it is written. user-select:none does not keep it out of the primary selection */
+rt::before { content:attr(data-kana); } .play::before { content:"♪"; }
+.w { cursor:pointer; border-bottom:1px solid var(--sel); margin:0 2px; }
+.w:hover, .w.on { background:var(--sel); } .w:hover rt, .w.on rt { color:var(--fg); }
+textarea { width:100%; min-height:160px; background:var(--surface); color:var(--fg); border:0; padding:10px;
+           font-size:24px; font-family:inherit; }
+h2 { font-size:14px; font-weight:normal; color:var(--dim); margin:22px 0 6px; }
+#translation { font-size:20px; white-space:pre-line; min-height:1.45em; }
+#grammar ul { margin:0; padding-left:1.1em; } #grammar li { margin-bottom:.35em; }
+table { border-collapse:collapse; width:100%; table-layout:fixed; margin-top:20px; }
+td:first-child { width:44%; }
+td.rtl { width:36%; direction:rtl; padding:9px 24px 10px 0; }  /* word and meaning meet in the middle */
+td { padding:9px 18px 10px 0; vertical-align:baseline; border-top:1px solid var(--surface); }
+tr.on td, .few span.on { background:var(--surface); }
+.head { font-size:23px; line-height:1.5; } .he .head { font-size:27px; }
+.lemma, .few b { cursor:pointer; } .lemma:hover, .few b:hover, .kanji b:hover { background:var(--sel); }
+.from { font-size:19px; margin-top:5px; } .he .from { font-size:23px; margin-top:0; }
+.sub { color:var(--dim); font-size:15px; font-family:"@FONT@","Noto Sans",sans-serif; line-height:1.45; }
+.from { line-height:1.35; } .head .sub, .from .sub { display:inline-block; margin-right:6px; }
+.pitch { white-space:nowrap; } .pitch i { font-style:normal; border-top:2px solid transparent; }
+.pitch .high { border-top-color:var(--info); } .pitch .fall { border-right:2px solid var(--info); }
+.also { font-size:.8em; color:var(--dim); margin-left:6px; }
+.full.rare { color:var(--dim); } body:not(.spelt) .full { display:none; }  /* the kanji of a word that the text has in kana */
+.kanji { display:flex; gap:9px; align-items:baseline; margin-top:5px; font-size:15px; color:var(--dim); }
+.kanji .ja span { white-space:nowrap; }
+.kanji.self { cursor:pointer; } .kanji.self:hover { background:var(--sel); }
+.kanji b { font:19px "Noto Sans CJK JP",sans-serif; color:var(--fg); cursor:pointer; }
+.kanji em { font-style:normal; color:var(--fg); font-size:13.5px; letter-spacing:.03em; }
+.kanji .book { margin-left:auto; white-space:nowrap; }
+.few { color:var(--dim); font-size:15px; line-height:2; } .few span { margin-right:20px; display:inline-block; }
+.few b { font:19px "Noto Sans CJK JP",sans-serif; color:var(--fg); margin-right:7px; }
+.form { font:15px/1.45 "@FONT@","Noto Sans",sans-serif; }
+.pre { color:var(--prefix); } .masculine { color:var(--info); } .feminine { color:var(--fem); }
+.root { color:var(--warn); font-size:19px; margin:0 6px; }
+/* One word alone: a dictionary entry instead of a text */
+main.entry #shot { max-height:110px; }
+.entry table { margin-top:0; } .entry tr:first-child td { border-top:0; }
+.entry tr.on td { background:none; }
+.entry .head { font-size:38px; line-height:1.35; } .entry .he .head { font-size:44px; }
+.entry .from { font-size:25px; } .entry .gloss { font-size:20px; }
+.entry .kanji { font-size:16px; margin-top:9px; } .entry .kanji b { font-size:24px; } .entry .kanji em { font-size:15px; }
+#dir.fixed { background:var(--sel); }
+.play { cursor:pointer; color:var(--dim); padding:0 6px; font-size:.85em; } .play:hover { color:var(--fg); }
+#text .play { font-size:.6em; }
+ol { margin:0; padding-left:1.25em; } ol li::marker { color:var(--dim); font-size:.85em; } ol.one { list-style:none; padding:0; }
+.gloss { min-height:1.45em; } td:last-child { padding-right:0; }
+.notes > div { display:inline; } .notes > div + div::before { content:" · "; color:var(--dim); }
+html { scroll-padding:58px 0; }
+#text.ja { word-break:keep-all; overflow-wrap:anywhere; }
+.pre, .sub .pre { font-family:var(--hebrew); } .sub .pre { font-size:19px; line-height:1; }
+li .he, .asked .he, .told .he { font-size:1.15em; line-height:1; }
+ol.picked li { color:var(--dim); } ol.picked li.fits { color:var(--fg); }  /* the sense that fits the text */
+ol.none::after { content:" (here something else)"; } .unknown .notes { visibility:hidden; }
+#show { color:var(--dim); font-size:15px; cursor:pointer; }
+header button { white-space:nowrap; flex:none; } #status { flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+/* Questions to the language model */
+/* not sticky: WebKit would scroll the page to it with every letter that is typed */
+body:has(#ask:not([hidden])) { padding-bottom:52px; }
+#ask { position:fixed; inset:auto 0 0; height:52px; display:flex; gap:6px; align-items:center; background:var(--bg); border-top:1px solid var(--surface); padding:0 16px; }
+#question { flex:1; min-width:0; background:var(--surface); color:var(--fg); border:0; padding:6px 10px; font:inherit; font-size:16px; }
+#question:focus { outline:1px solid var(--dim); } #question::placeholder { color:var(--dim); opacity:1; }
+#about { display:flex; gap:6px; } .chip { background:var(--sel); padding:2px 9px; cursor:pointer; white-space:nowrap; max-width:16em; overflow:hidden; text-overflow:ellipsis; }
+.asking .w, .asking tr[data-n], .asking .few span { cursor:copy; }
+.asked { color:var(--dim); margin:14px 0 4px; } .told { min-height:6em; } .told.over { min-height:0; } .told p { margin:0 0 .4em; }
+.told .w { margin:0; }
+[hidden] { display:none !important; }
+</style></head><body>
+<header>
+ <button id="speak" title="Space">Speak</button><button id="voice" title="v"></button><button id="edit" title="e">Edit</button>
+ <button id="copy" title="c">Copy</button><button id="lang" title="l"></button>
+ <button id="dir" title="d: other direction, then automatic again" hidden></button>
+ <button id="model" title="m: the other language model" hidden></button>
+ <button id="retry" title="r: another answer of the language model; R: the one before" hidden>Retry</button>
+ <button id="updates" title="newer models and programs" hidden></button>
+ <span id="status" role="status"></span>
+</header>
+<main>
+ <img id="shot" hidden>
+ <div id="content">
+ <div id="editor" hidden><textarea dir="auto"></textarea>
+  <button id="apply">Analyse (Ctrl+Enter)</button></div>
+ <div id="text"></div>
+ <div id="translation" hidden></div><div id="show" hidden>Translation (t)</div>
+ <div id="words" hidden><table></table></div>
+ <div id="grammar" hidden><h2>Grammar</h2><ul></ul></div>
+ <div id="answers" hidden><h2>Questions (the language model can be wrong)</h2><div></div></div>
+ </div>
+</main>
+<footer id="ask" hidden><span id="about"></span><input id="question" dir="auto" aria-label="Question about this text"></footer>
+<script>
+const $ = s => document.querySelector(s);
+const send = (op, data = {}) => window.webkit.messageHandlers.app.postMessage(JSON.stringify({op, ...data}));
+const LOOKUP = @LOOKUP@;  // names of what a click opens, by language and key
+const LANGUAGES = @LANGUAGES@, KNOWN = Object.fromEntries(LANGUAGES.map(l => [l.code, l]));  // from yomi/languages.py
+let lang = null, text = "", playing = false, llm = "", glossesFromLlm = false, names = new Set(), tokens = new Map(), surfaces = new Map(), idioms = new Map(), spoken = null, edited = false;
+let models = {}, explains = false;  // {language: the language model in use} where there is a choice; whether it has this text
+let furigana = "shown", spelling = "text", translates = false, translation = "shown";  // whether this text gets one, whether the user wants to see it
+let answering = null;  // the language model at work
+let tries = [], at = 0, busy = false;  // its answers for this text, the one that is shown, whether one is being written
+let about = [], turns = [], pending = null;  // for questions: the words in the next one, what was said, the answer being written
+let size = 1;
+let found = null, fixed = null;  // direction of Japanese text, "v" or "h": as detected, as chosen
+
+// WebKit draws text too high that is alone in its element and ends with a vowel sign, such as לְךָ; an invisible mark helps (U+200C; U+200F does not with every font)
+const level = c => typeof c === "string" ? c.replace(/[\u05b0-\u05c7]$/, "$&\u200c") : c;
+
+function el(tag, cls, content, attrs = {}) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (content !== undefined) e.append(...[content].flat().map(level));
+  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+  return e;
+}
+function clickable(e, act) {  // also with Tab and Enter
+  e.tabIndex = 0; e.setAttribute("role", "button");
+  e.addEventListener("click", act);
+  e.addEventListener("keydown", k => { if (k.key === "Enter") { k.preventDefault(); act(k); } });
+  return e;
+}
+function status(msg, error) { $("#status").textContent = $("#status").title = msg || ""; $("#status").className = error ? "error" : ""; }
+function reset(keepEditor) {
+  for (const s of ["#text", "#translation", "#grammar ul", "#words table"]) $(s).replaceChildren();
+  for (const s of ["#text", "#translation", "#show", "#grammar", "#words"]) $(s).hidden = true;
+  if (!keepEditor) $("#editor").hidden = true;
+  $("main").classList.remove("entry");
+  llm = ""; explains = busy = false; tries = []; $("#retry").hidden = true; if (!keepEditor) setPlaying(false);
+  turns = []; pending = null; setAbout([]); $("#question").value = ""; $("#question").blur();
+  $("#answers > div").replaceChildren(); $("#answers").hidden = $("#ask").hidden = true;
+}
+const following = () => LANGUAGES[(LANGUAGES.findIndex(l => l.code === lang) + 1) % LANGUAGES.length];
+function setLang(l) {
+  lang = l;
+  $("#lang").textContent = "Read as " + following().name; $("#lang").hidden = LANGUAGES.length < 2;
+  setModels(models);
+  $("#text").className = l; showFurigana(); $("#text").lang = l; $("#text").dir = KNOWN[l].rtl ? "rtl" : "ltr";
+}
+function setDirection(d) {
+  const name = {v: "Vertical", h: "Horizontal"};
+  found = d.direction; fixed = d.fixed;
+  $("#dir").hidden = $("#shot").hidden || lang !== "ja" || !found && !fixed;
+  $("#dir").className = fixed ? "fixed" : "";
+  $("#dir").textContent = !fixed ? (found ? name[found] + " (auto)" : "Direction: auto")
+    : name[fixed] + (found && found !== fixed ? " (looks " + name[found].toLowerCase() + ")" : "");
+}
+function turn() {
+  if ($("#dir").hidden) return;
+  const next = !fixed ? (found === "v" ? "h" : "v") : found && found !== fixed ? found : null;
+  reset(); status("Reading …"); send("direction", {value: next});
+}
+function ruby(t) {
+  if (!t.ruby) return [t.show || t.s];
+  return t.ruby.map(([base, rt]) => rt ? el("ruby", "", [base, el("rt", "", "", {"data-kana": rt})]) : base);
+}
+function written(t) {  // the word in the text, with the prefixes of a Hebrew one coloured
+  if (t.ruby || !(t.prefix || []).length) return ruby(t);
+  const letters = t.prefix.map(([p]) => p).filter(p => !p.startsWith("(")).join("");
+  const signs = t.show.match(/[^\u0591-\u05c7][\u0591-\u05c7]*/g) || [];  // a letter with its marks
+  const front = signs.slice(0, letters.length);
+  if (front.map(c => c[0]).join("") !== letters) return ruby(t);
+  return [el("span", "pre", front.join("")), signs.slice(letters.length).join("")];
+}
+const GENDER = /^(noun\b.*?)(masculine|feminine)/;  // of a noun it has to be learnt, elsewhere it only agrees
+const gender = t => (t.form.join().match(GENDER) || [])[2] || "";
+function form(f) {
+  const [all, before, word] = f.match(GENDER) || [""];
+  return el("div", "form", all ? [before, el("span", word, word), f.slice(all.length)] : f);
+}
+function mark(n, on) { document.querySelectorAll(`[data-n="${n}"]`).forEach(e => e.classList.toggle("on", on)); }
+function wordEvents(e, t) {
+  e.dataset.n = t.n;
+  const on = () => mark(e.dataset.n, true), off = () => mark(e.dataset.n, false);  // the strip over a video takes the number away again
+  e.addEventListener("mouseenter", on); e.addEventListener("mouseleave", off);
+  e.addEventListener("focusin", on); e.addEventListener("focusout", off);
+}
+const root = t => t.root && t.root.replace(/־/g, "") !== t.lemma.replace(/[^א-ת]/g, "") ? [  // not where the dictionary form shows it
+  el("span", "root he", t.root, {dir: "rtl", title: "root"})] : [];
+const kind = e => e.shiftKey ? "shift" : e.ctrlKey ? "ctrl" : "click";
+function lookup(e, word, k = kind(e)) {
+  if (e.type === "click" && String(getSelection())) return;  // the mouse has marked a part of the word
+  const key = LOOKUP[lang][k] ? k : "click";
+  send("lookup", {word, lang, key}); status(word + " in " + LOOKUP[lang][key]);
+}
+const tip = (t, meaning = (t.gloss[0] || t.short || "").split("; ").slice(0, 3).join("; ")) => (meaning ? meaning + " \u00b7 " : "") + hint();
+function hint() {
+  const g = LOOKUP[lang];
+  return "click: " + g.click + ["shift", "ctrl"].filter(k => g[k]).map(k => ` · ${k[0].toUpperCase() + k.slice(1)}: ${g[k]}`).join("");
+}
+function marked(p, fall) {
+  // the line runs over the high morae; where it bends down, the pitch falls
+  const high = i => fall === 1 ? i === 0 : i > 0 && (!fall || i < fall);
+  return el("span", "pitch", p.morae.map((m, i) => el("i", (high(i) ? "high" : "") + (i === fall - 1 ? " fall" : ""), m)),
+    {title: fall ? `pitch falls after mora ${fall} [${fall}]` : "pitch does not fall [0]"});
+}
+function headword(t) {
+  // 箸【はし】 with the pitch over the reading
+  const [, word, kana] = t.lemma.match(/^(.*?)\s*【(.*)】$/) || [, t.lemma, ""];
+  const reading = t.pitch ? marked(t.pitch, t.pitch.accents[0]) : kana;
+  const full = s => el("span", t.rare ? "full rare" : "full", s, t.rare ? {title: "usually written in kana"} : {});
+  const e = el("span", `lemma ${lang} ${gender(t)}`, kana ? [word, el("span", "", ["【", reading, "】"])] :
+    t.kanji ? [full(t.kanji + "【"), t.pitch ? reading : word, full("】")] : [t.pitch ? reading : word],
+    {lang, dir: "auto", title: hint()});
+  clickable(e, ev => lookup(ev, t.lookup));
+  if (!t.pitch || t.pitch.accents.length < 2) return [e];
+  return [e, el("span", "also " + lang, ["or ", ...t.pitch.accents.slice(1, 3).flatMap((a, i) => [i ? ", " : "", marked(t.pitch, a)])])];
+}
+function kanji(c, k, t) {
+  // only what the word itself does not say already
+  const said = " " + t.gloss.join(" ").toLowerCase().replace(/[^a-z]+/g, " ") + " ";
+  const news = (k.meanings || "").toLowerCase().match(/[a-z]+/g) || [];
+  const meaning = news.every(w => said.includes(` ${w} `)) ? [] :
+    k.meanings.split(/(\([^)]*\))/).filter(Boolean).map(p => p.startsWith("(") ? p : el("em", "", p));
+  const own = t.lemma.replace(/^.*【|】$/g, "");
+  const plain = r => r.replace(/^-|-$/g, "").replace(/\.(.+)$/, "($1)");  // かえ.す: かえ(す)
+  const readings = [k.ons, k.kuns].flatMap(r => [...new Set((r || "").split(" ").filter(Boolean).map(plain))]
+    .filter(r => r.replace(/[()]/g, "") !== own).slice(0, 2));
+  const list = el("span", "ja", readings.flatMap((r, i) => [i ? "、" : "", el("span", "", r)]));
+  const rest = [el("span", "", [...meaning, meaning.length ? "\u2002" : "", list]), el("span", "book", k.source || "")];
+  // a word of this one kanji: the sign is already there, so the whole line leads to it
+  const self = (t.kanji || t.lemma.replace(/\s*【.*$/, "")) === c, target = {title: c + ": " + (LOOKUP.ja.kanji || LOOKUP.ja.click)};
+  if (self && !readings.length && !meaning.length && !k.source) return "";
+  const sign = self ? null : el("b", "", c, {lang: "ja", ...target});
+  const line = el("div", self ? "kanji self" : "kanji", self ? rest : [sign, ...rest], self ? target : {});
+  clickable(sign || line, e => lookup(e, c, "kanji"));
+  return line;
+}
+function noteButton(t) {
+  const play = el("span", "play", "", {title: "Speak", "aria-label": "Speak " + t.s});
+  return clickable(play, () => say({lang, text: t.say, ipa: t.ipa, accent: t.pitch ? t.pitch.accent : null, written: t.s}));
+}
+const signs = s => new Set(s.match(/[\u3400-\u9fff\u{20000}-\u{3ffff}]/gu) || []);
+function row(t, d, shown, alone) {
+  const bare = s => s.replace(/\s*【.*$/, "").replace(/[\u0591-\u05af\u05bc-\u05c2|]/g, "").replace(/\u05c7/g, "\u05b8");
+  const same = bare(t.show || t.s) === bare(t.lemma);  // with the vowels: בֵּית is a form of בַּיִת
+  const sub = s => el("span", "sub", s);
+  const {rtl} = KNOWN[lang], word = el("td", rtl ? lang + " rtl" : lang), lemma = headword(t);
+  // the blank lets the part of speech move to the next line as a whole
+  const pos = t.pos ? [" ", sub(t.pos)] : [], roman = t.roman ? [" ", sub(t.roman)] : [];
+  if (same) word.append(el("div", "head", [...(t.prefix ?
+    [clickable(el("span", `lemma ${lang} ` + gender(t), written(t), {lang, dir: "auto", title: hint()}), ev => lookup(ev, t.lookup))] : lemma),
+    noteButton(t), ...roman, ...root(t), ...pos]));
+  else {
+    word.append(el("div", "head", [el("span", lang, t.prefix || alone ? written(t) : t.show || t.s, {lang, dir: "auto"}), noteButton(t), ...roman]));
+    word.append(el("div", "from", [...lemma, ...root(t), ...pos]));
+  }
+  const notes = [];
+  if (t.prefix && (t.prefix.length > 1 || (t.prefix[0] || [""])[0].startsWith("(")))  // a single one is seen in the word
+    notes.push(el("div", "sub", t.prefix.flatMap(([p, m], i) => [i ? " + " : "", el("bdi", "pre", p), " " + m])));
+  for (const f of t.form) notes.push(form(f));
+  if (!rtl) word.append(...notes);
+
+  // the language model may fill .gloss, so the kanji stay outside
+  const gloss = el("div", "gloss", t.gloss.length ? el("ol", t.gloss.length > 1 ? "" : "one", t.gloss.map(g => el("li", "", g))) : "\u00a0");
+  const meaning = el("td", "", gloss);
+  if (rtl) meaning.append(el("div", "notes", notes));
+  const more = [...signs(t.kanji || "")].filter(c => !d.written.has(c));  // seen on request
+  for (const c of [...signs(t.s + t.lemma), ...more])
+    if (d.kanji && d.kanji[c] && !shown.has(c)) {
+      const line = kanji(c, d.kanji[c], t);
+      if (line && more.includes(c)) line.classList.add("full");
+      shown.add(c); meaning.append(line);
+    }
+  const tr = el("tr", "", [word, meaning]);
+  wordEvents(tr, t);
+  return tr;
+}
+function sentence(s, language) {  // each word leads to its row in the table and to the dictionaries
+  const p = el("p");
+  for (const t of s.tokens) {
+    if (!t.n) { p.append(t.s); continue; }
+    if (!KNOWN[language].spaced && !t.minor) p.append(el("wbr"));  // no line begins with a particle
+    const w = el("span", "w", written(t), {title: tip(t)});
+    clickable(w, e => lookup(e, t.lookup));
+    wordEvents(w, t); p.append(w);
+  }
+  return p;
+}
+function render(d) {
+  reset(true); setLang(d.lang); text = d.text;
+  $("#text").append(...d.sentences.map(s => sentence(s, d.lang)));
+  if (d.sentences.length > 1) d.sentences.forEach((s, i) => $("#text").children[i].append(
+    clickable(el("span", "play", "", {title: "Speak this sentence", "aria-label": "Speak this sentence"}), () => say({lang, text: s.text}))));
+  renderWords(d);
+  $("#translation").style.minHeight = 1.45 * Math.ceil(d.text.length * (KNOWN[d.lang].spaced ? 1.5 : 3.2) / 90) + "em";
+  $("#text").hidden = d.alone; explains = busy = d.llm; $("#retry").hidden = !explains; translates = d.llm && !d.alone; showTranslation(); $("#words").hidden = false;
+  $("main").classList.toggle("entry", d.alone);
+  $("#ask").hidden = false;
+  window.scrollTo(0, 0);
+  fit();
+}
+const letters = s => s.replace(/[\u0591-\u05c7]|[^\p{L}\p{N}]/gu, "");  // without vowel signs, marks and punctuation
+function renderWords(d) {
+  glossesFromLlm = !KNOWN[d.lang].glosses;
+  const words = d.sentences.flatMap(s => s.tokens).filter(t => t.n), alone = d.alone;
+  tokens = new Map(words.map(t => [t.n, t]));
+  surfaces = new Map(words.map(t => [t.n, letters(t.s)]));
+  idioms = new Map(words.map(t => [t.n, t.idiom]));
+  d.written = signs(words.map(t => t.s + t.lemma).join(""));
+  names = new Set(words.filter(t => /^name\b/.test(t.form[0] || "")).map(t => t.n));
+  const table = $("#words table"), shown = new Set(), main = words.filter(t => !t.minor || alone);
+  for (const t of main.length ? main : words) table.append(row(t, d, shown, alone));
+  if (main.length) {  // particles: one line for all
+    const few = [...new Map(words.filter(t => !main.includes(t)).map(t => [t.s + t.short, t])).values()];
+    if (few.length) table.append(el("tr", "", el("td", "few", few.map(t => {
+      const sign = el("b", lang, t.s, {lang, title: hint()}), e = el("span", "", [sign, t.short || (t.gloss[0] || "").split("; ").slice(0, 2).join(", ")],
+        {title: t.gloss.join("\n")});
+      clickable(sign, ev => lookup(ev, t.lookup)); wordEvents(e, t);
+      return e;
+    }), {colspan: 2})));
+  }
+}
+// A single word needs only a small window; a text gets the full height
+function fit() {
+  requestAnimationFrame(() => send("fit", {height: $("main").classList.contains("entry") ?
+    $("header").offsetHeight + $("main").scrollHeight + $("#ask").offsetHeight : 0}));
+}
+// Hebrew (or Arabic) inside an English note, each piece written from right to left as a whole: first all that stands in quotes
+// ("תשאלו: ... ?"), else from the first to the last Hebrew letter, with the punctuation between (לא ... אלא)
+const FOREIGN = new RegExp("(" + [
+  String.raw`(?<=(?<!H)["“'‘])(?=[^A-Za-z"“”]*H)(?:[^A-Za-z"“”'‘’]|(?<=H)["'’](?=H)|(?<=H)['’](?=\sH))+(?=["”'’])`,
+  String.raw`H(?:(?:(?<=H)["'’](?=H)|(?<=H)['’](?=\sH)|H|[\s\d,.…!?;\u2010-])*H)?(?:(?:[!?…]|\.{3})+(?=:))?`,
+  String.raw`[\u3040-\u30ff\u3400-\u9fff]+`].join("|").replaceAll("H", String.raw`[\u0590-\u08ff]`) + ")");
+const quoted = s => s.split(FOREIGN).map((p, i) => i % 2 ? el("bdi", lang, p, {lang}) : p);
+const CAPITAL = /^(I|God|(Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day|Sabbath|Shabbat|January|February|March|April|June|July|August|(Septem|Octo|Novem|Decem)ber|Passover|Israeli?s?|Jew(s|ish)?|Judaism|Hebrew|Zionis[mt]|Christian(s|ity)?|Muslims?|Islam(ic)?|Arab(s|ic)?|English|American?s?|Europe(ans?)?|German[sy]?|French|Russians?|Bible|Torah)$/;
+const LITTLE = /^(The|An?|And|Or|But|To|In|At|On|Of|From|For|With|By|That|When|As|Like)$/;
+function tidy(gloss, name, translation) {  // a meaning as in a dictionary: no period, and a capital only where English wants one
+  gloss = gloss.replace(/(?<!\.|\b(?:etc|sb|sth))[.;,]$/, "");
+  const [first] = gloss.match(/^[A-Z][a-z]*(?![A-Za-z])/) || [""];
+  const inside = first && new RegExp(`[a-z,;] ${first}\\b`).test(translation);  // capital although no sentence begins there
+  return !first || !LITTLE.test(first) && (name || inside || CAPITAL.test(first)) ? gloss : gloss[0].toLowerCase() + gloss.slice(1);
+}
+// "- USE | תגיד לי | the future serves as a request"; a small model fills the room it is given, so only what can be useful stays
+const TRIVIAL = /recogni|parser|mismatch|\bcommon\b|(present|past) tense|personal feeling|gender|relative clause|noun construct|dative|existential|seek (agreement|confirm)|^passive|possession is "of|^"[^"]*"( or "[^"]*")*\.?$/i;
+function remark(line, unfit) {
+  const [, kind, words, says] = line.match(/^[-•*]?\s*(PHRASE|SHORT|USE)\s*\|\s*(.+?)\s*\|\s*(.+)$/) || [];
+  if (!kind || TRIVIAL.test(says) || kind === "USE" && !/request|suggest|invit|command|offer|wish|confirm/i.test(says)) return [];
+  const full = says.match(/^for ([^\s:,;]+)/);
+  if (kind === "SHORT" && (!full || full[1] === words)) return [];
+  if (kind === "PHRASE" && [...surfaces].some(([n, word]) => word === letters(words) && !unfit.has(n))) return [];  // a single word has its row
+  return [`${words}: ${says}`];
+}
+function renderLlm(done) {
+  const part = {}; let cur = null;
+  const lines = llm.split("\n");
+  const last = lines.at(-1).replace(/[#*:\s]/g, "");
+  if (last && ["TRANSLATION", "WORDS", "GRAMMAR"].some(h => h.startsWith(last))) lines.pop();  // a heading still being written
+  for (const raw of lines) {
+    const line = raw.replace(/\*\*/g, "").trim();
+    const head = line.match(/^#*\s*(TRANSLATION|WORDS|GRAMMAR)\s*:?\s*(.*)$/);
+    if (head) { cur = head[1]; part[cur] = head[2] ? [head[2]] : []; }
+    else if (cur && line) part[cur].push(line);
+  }
+  const alone = $("main").classList.contains("entry"), unfit = new Set();  // numbers of words that mean something else than the dictionary says
+  if (part.TRANSLATION && !alone) $("#translation").textContent = part.TRANSLATION.join("\n");
+  for (const line of part.WORDS || []) {
+    // "7. התחיל = began". The model may split a word in two and count on: then the word tells which row it is, or none
+    const m = line.match(/^(\d+)[.):]\s*(?:([\u0590-\u05ff][\u0590-\u05ff"'’׳״ -]*?)\s*[.:=–-]\s*)?(.+)$/);
+    if (!m || /^[\u0590-\u05ff\s"'’׳״=-]+$/.test(m[3])) continue;  // the meaning is still to come
+    const word = letters(m[2] || ""), n = !word || surfaces.get(+m[1]) === word ? +m[1]
+      : [...surfaces.keys()].filter(k => surfaces.get(k) === word).sort((a, b) => Math.abs(a - m[1]) - Math.abs(b - m[1]))[0];
+    const cell = n && $(`tr[data-n="${n}"] .gloss`);
+    if (!cell) continue;
+    if (glossesFromLlm) {
+      const gloss = m[3] === "?" && idioms.get(n) || tidy(m[3], names.has(n), (part.TRANSLATION || []).join(" "));
+      cell.textContent = gloss;
+      cell.closest("tr").classList.toggle("unknown", gloss === "?");  // then its form is a guess, too
+      const inText = $(`#text .w[data-n="${n}"]`);
+      if (inText) inText.title = gloss + " \u00b7 " + hint();
+    } else {
+      const list = cell.querySelector("ol");
+      if (!list) continue;  // a name
+      const senses = [...list.children], fits = senses[parseInt(m[3]) - 1];
+      const none = m[3].trim() === "0";
+      if (none) unfit.add(n);
+      list.classList.toggle("none", none);
+      list.classList.toggle("picked", !!fits && senses.length > 1);
+      senses.forEach(s => s.classList.toggle("fits", s === fits));
+    }
+  }
+  const remarks = alone ? [] : (part.GRAMMAR || []).slice(0, done ? 2 : -1).flatMap(r => remark(r, unfit));  // whole lines only
+  $("#grammar").hidden = !remarks.length;
+  $("#grammar ul").replaceChildren(...remarks.map(r => el("li", "", quoted(r))));
+}
+// --- questions to the language model ---
+function setAbout(words) {
+  about = words;
+  $("#about").replaceChildren(...words.map(word => clickable(el("span", "chip " + lang, word, {title: "leave out", lang}), () => {
+    setAbout(about.filter(w => w !== word)); $("#question").focus();
+  })));
+  $("#question").placeholder = words.length ? "What about it? Enter alone: explain it" : "Ask about this text (a)";
+}
+const addAbout = word => { if (word && !about.includes(word)) setAbout([...about, word]); };
+function ask() {  // about what is marked, else the word under the mouse or reached with Tab
+  if ($("#ask").hidden) return;
+  const part = getSelection().rangeCount ? getSelection().getRangeAt(0).commonAncestorContainer : null;
+  const picked = part && $("#text").contains(part) && String(getSelection()).trim(), on = $("#content .on");
+  addAbout(picked || on && (tokens.get(+on.dataset.n) || {}).s);
+  $("#question").focus();
+}
+function put() {
+  const typed = $("#question").value.trim();
+  if (pending || !typed && !about.length) return;
+  const question = [about.join(", "), typed || "Explain this as it is used here."].filter(Boolean).join(": ");
+  const seen = [$("#translation").hidden ? "" : $("#translation").textContent, ...[...$("#grammar ul").children].map(e => e.textContent)];
+  pending = {question, answer: "", place: el("div", "told")};
+  $("#answers").hidden = false;
+  $("#answers > div").append(el("p", "asked", quoted(question), {dir: "auto"}), pending.place);
+  send("ask", {question, turns, seen: seen.filter(Boolean).join("\n")});
+  setAbout([]); $("#question").value = ""; $("#question").blur();
+  if ($("main").classList.contains("entry")) fit();
+  pending.place.scrollIntoView({block: "nearest"});
+}
+function inText(piece) {  // a word of the text that the answer names leads to it
+  if (typeof piece === "string") return piece;
+  const word = letters(piece.textContent), t = [...tokens.values()].find(t => [t.s, t.lemma.replace(/\s*【.*$/, "")].some(s => letters(s) === word));
+  if (!t || t.minor) return piece;
+  piece.classList.add("w"); piece.title = tip(t); wordEvents(piece, t);
+  return clickable(piece, e => lookup(e, t.lookup));
+}
+function answer(d) {
+  if (!pending) return;
+  if (d.state === "loading") status("Asking " + d.model + " …");
+  else if (d.state === "thinking") status("Thinking …");
+  else if (d.state === "text") {
+    status("Writing …"); pending.answer += d.delta;
+    pending.place.replaceChildren(...pending.answer.replace(/\*\*/g, "").split("\n").filter(l => l.trim())
+      .map(l => el("p", "", quoted(l.replace(/^\s*[-*•]\s+/, "– ")).map(inText), {dir: "auto"})));
+  } else {
+    if (d.state === "done") { turns.push([pending.question, pending.answer]); status(""); } else status(d.message, true);
+    const place = pending.place; pending = null;
+    place.classList.add("over");
+    if ($("main").classList.contains("entry")) fit();
+    place.scrollIntoView({block: "nearest"});
+  }
+}
+let taken = null;  // the word on which the mouse was pressed while a question is written
+document.addEventListener("mousedown", e => {
+  const word = document.activeElement === $("#question") && !e.target.closest(".play, .kanji") && e.target.closest("main [data-n]");
+  taken = word || null;
+  if (word) e.preventDefault();  // the question keeps the focus
+}, true);
+document.addEventListener("click", e => {
+  if (!taken) return;
+  e.stopPropagation(); addAbout((tokens.get(+taken.dataset.n) || {}).s); taken = null;
+}, true);
+const CLICK = "Click words to ask about them";
+$("#question").onfocus = () => { document.body.classList.add("asking"); if (!$("#status").textContent) status(CLICK); };
+$("#question").onblur = () => { document.body.classList.remove("asking"); if ($("#status").textContent === CLICK) status(""); };
+function questionKey(e) {
+  if (e.isComposing || e.keyCode === 229) return;  // the input method's
+  if (e.key === "Escape") $("#question").blur();
+  else if (e.key === "Enter") { e.preventDefault(); put(); }
+  else if (e.key === "Backspace" && !$("#question").value) setAbout(about.slice(0, -1));
+}
+function showTranslation() {
+  $("#translation").hidden = !translates || translation === "hidden"; $("#show").hidden = !translates || translation === "shown";
+}
+function switchTranslation() {
+  translation = translation === "shown" ? "hidden" : "shown";
+  send("translation", {value: translation}); showTranslation();
+}
+function showFurigana() { $("#text").classList.toggle("bare", furigana === "hidden"); }
+function switchFurigana() {
+  if (lang !== "ja") return;
+  furigana = furigana === "shown" ? "hidden" : "shown";
+  send("furigana", {value: furigana}); showFurigana();
+}
+function showSpelling() { document.body.classList.toggle("spelt", spelling === "kanji"); }
+function switchSpelling() {
+  if (lang !== "ja") return;
+  spelling = spelling === "text" ? "kanji" : "text";
+  send("spelling", {value: spelling}); showSpelling();
+  if ($("main").classList.contains("entry")) fit();
+}
+function edit() {
+  const open = $("#editor").hidden;
+  $("#editor").hidden = !open;
+  if (open) { $("textarea").value = text; $("textarea").className = lang; $("textarea").focus(); }
+  fit();
+}
+function apply() { const t = $("textarea").value.trim(); if (t) { text = t; edited = true; reset(); status("Analysing …"); send("analyze", {text: t}); } }
+function say(what) { spoken = what; send("speak", what); setPlaying(true); }
+function speak() { if (playing) { send("hush"); setPlaying(false); } else if (text) say({lang, text}); }
+function setModels(m) { models = m || {}; $("#model").textContent = models[lang] || ""; $("#model").hidden = !models[lang]; }
+function switchModel() { if (!$("#model").hidden) send("model", {lang, again: explains}); }
+function retry() {
+  if (!explains || busy) return;
+  busy = true; status("Asking again …"); send("explain", {earlier: tries.at(-1) || ""});
+}
+function showTry(i) { forget(); at = i; llm = tries[i]; renderLlm(true); }
+function before() {  // after the first the last again
+  if (busy || tries.length < 2) return;
+  showTry((at || tries.length) - 1); status(`Answer ${at + 1} of ${tries.length}`);
+}
+function finished() {
+  const known = tries.indexOf(llm);
+  at = known < 0 ? tries.push(llm) - 1 : known;
+  status(known >= 0 ? "The same answer again" : at ? `Answer ${at + 1}. R: the one before` : "");
+}
+function forget() {  // the answer of the other model
+  llm = ""; $("#translation").replaceChildren(); $("#grammar ul").replaceChildren(); $("#grammar").hidden = true;
+  if (glossesFromLlm) document.querySelectorAll("#words .gloss").forEach(e => { e.textContent = "\u00a0"; });
+}
+function setVoice(v) { $("#voice").textContent = v === "male" ? "Male voice" : "Female voice"; }
+const SIZES = [.7, .8, .9, 1, 1.1, 1.25, 1.4, 1.6, 1.8];  // of the text; the keys F and G as in mpv
+function resize(step) { setSize(SIZES[Math.max(0, Math.min(SIZES.length - 1, SIZES.indexOf(size) + step))]); send("size", {value: size}); fit(); }
+function setSize(s) { size = SIZES.includes(s) ? s : 1; $("#content").style.zoom = size; }
+const copy = () => { if (text) send("copy", {text}); };
+// " 食[た]べた", as Anki writes furigana. It takes all back to the last blank for the word, across lines, too: so one before each
+function inBrackets(part) {
+  for (const r of part.querySelectorAll("ruby")) r.replaceWith(` ${r.firstChild.textContent}[${r.lastChild.dataset.kana}]`);
+  return part.textContent;
+}
+function copyForAnki() {  // what is marked, else the whole text
+  if (lang !== "ja" || !text) return;
+  if (String(getSelection())) {
+    const range = getSelection().getRangeAt(0).cloneRange();
+    const word = node => (node.closest ? node : node.parentNode).closest("ruby");  // with its reading only as a whole
+    const first = word(range.startContainer), last = word(range.endContainer);
+    if (first) range.setStartBefore(first);
+    if (last) range.setEndAfter(last);
+    const part = range.cloneContents(), lines = [...part.querySelectorAll("p")];
+    return send("copy", {text: lines.length ? lines.map(inBrackets).join("\n") : inBrackets(part)});
+  }
+  let rest = text, said = "";
+  for (const p of document.querySelectorAll("#text p")) {  // with the line breaks of the text
+    const at = rest.indexOf(p.textContent);
+    said += (at < 0 ? "\n" : rest.slice(0, at)) + inBrackets(p.cloneNode(true));
+    if (at >= 0) rest = rest.slice(at + p.textContent.length);
+  }
+  send("copy", {text: said + rest});
+}
+function setPlaying(p) { playing = p; $("#speak").textContent = p ? "Stop" : "Speak"; }
+
+function receive(d) {
+  if (d.event === "start") {
+    document.activeElement.blur();  // or Space would still press a button reached with Tab
+    reset(); text = d.text; edited = false; setVoice(d.voice); translation = d.translation || "shown"; furigana = d.furigana || "shown"; spelling = d.spelling || "text"; showSpelling(); setModels(d.models); setSize(d.size);
+    if (text) setLang(d.lang);
+    status(d.message); $("#dir").hidden = true;
+    $("#updates").hidden = !d.updates; $("#updates").textContent = `Updates (${d.updates})`;
+    $("main").className = d.left ? "left" : "";
+    $("#shot").hidden = !d.image; if (d.image) $("#shot").src = "data:image/png;base64," + d.image;
+  } else if (d.event === "text") {
+    setLang(d.lang); if ("direction" in d) setDirection(d);
+    $("main").classList.toggle("left", d.left);
+    text = d.text; edited = false; $("#text").hidden = false; $("#text").textContent = d.text; status("Analysing …");
+  }
+  else if (d.event === "analysis") { render(d); status(d.llm ? "Asking the language model …" : ""); }
+  else if (d.event === "answer") answer(d);
+  else if (d.event === "llm") {
+    if (d.state === "loading") { answering = d.model; busy = true; forget(); status("Loading " + d.model + " …"); }
+    else if (d.model !== answering) return;  // the last words of the other model
+    else if (d.state === "thinking") status("Thinking …");
+    else if (d.state === "text") { status("Writing …"); llm += d.delta; renderLlm(); }
+    else if (d.state === "done") { busy = false; renderLlm(true); finished(); if ($("main").classList.contains("entry")) fit(); }
+    else { busy = false; if (tries.length) showTry(at); status(d.message, true); }
+  } else if (d.event === "models") { setModels(d.models); if (d.again) status("Asking the language model …"); }
+  else if (d.event === "voice") { setVoice(d.voice); if (playing) say(spoken); }
+  else if (d.event === "speech") {
+    if (d.state !== "playing") setPlaying(false);  // "playing" may come after a stop
+    if (d.state === "error") status(d.message, true);
+  } else if (d.event === "failed") status(d.message, true);
+  else if (d.event === "error") { status(d.message, true); if (d.ended) {  // it no longer knows the text
+    explains = busy = false; $("#retry").hidden = $("#ask").hidden = true; setPlaying(false); if (pending) pending.place.classList.add("over"); pending = null; } }
+}
+const other = () => { if ($("#lang").hidden) return; reset(); status("Reading …"); send("other", {lang: following().code, text, edited}); };
+$("#speak").onclick = speak; $("#edit").onclick = edit; $("#apply").onclick = apply;
+$("#copy").onclick = copy; $("#voice").onclick = () => send("voice"); $("#lang").onclick = other; $("#dir").onclick = turn; $("#model").onclick = switchModel; $("#retry").onclick = retry;
+clickable($("#show"), switchTranslation);
+$("#updates").onclick = () => { send("updates"); $("#updates").hidden = true; };
+document.addEventListener("focusin", e => e.target.closest("main") && e.target.matches(":focus-visible") && e.target.scrollIntoView({block: "nearest"}));
+$("header").addEventListener("mousedown", e => e.preventDefault());  // or Space would press the button again
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") e.preventDefault();  // or WebKit swallows the first key in the next text
+  if (e.target === $("#question")) return questionKey(e);
+  if (e.key === "Escape") return $("#editor").hidden ? send("close") : edit();
+  if (!$("#editor").hidden) { if (e.ctrlKey && e.key === "Enter") apply(); return; }
+  const picked = String(getSelection());
+  if (e.ctrlKey && e.key === "c" && picked) { e.preventDefault(); return send("copy", {text: picked}); }  // WebKit itself does nothing
+  if (e.ctrlKey || e.altKey || e.metaKey) return;
+  if (e.key === " " && e.target.matches("button:focus-visible")) return;  // reached with Tab: press it
+  if (e.key === " " && e.target.matches(".play:focus-visible")) { e.preventDefault(); return e.target.click(); }
+  const f = {" ": speak, v: () => send("voice"), e: edit, c: copy, l: other, d: turn, t: switchTranslation, f: switchFurigana, k: switchSpelling, C: copyForAnki, m: switchModel, r: retry, R: before, a: ask, q: () => send("close"), F: () => resize(-1), G: () => resize(1)}[e.key];
+  if (f) { e.preventDefault(); f(); }
+});
+setLang(LANGUAGES[0].code); setAbout([]);
+</script></body></html>

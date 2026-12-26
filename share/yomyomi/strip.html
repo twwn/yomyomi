@@ -1,0 +1,156 @@
+<!-- Added to page.html by strip.py: the same words and notes as a strip over a video -->
+<style>
+:root { --hebrew:"Noto Sans Hebrew",sans-serif; }  /* as subtitles usually are; it shows every vowel sign */
+/* One colour for each voice, as subtitles for the deaf have them; white: not known who speaks */
+/*COLOURS*/
+html, body { background:transparent; overflow:hidden; }
+header, #editor, #text, #translation, #show, #answers, #ask { display:none; }
+main { padding:0; }
+/* The window keeps its size, the text stands at its lower edge: nothing moves away from under the mouse */
+#content { position:fixed; inset:0; display:flex; flex-direction:column; justify-content:flex-end; align-items:center; }
+#frame { width:100%; margin-bottom:10px; } #frame, #lines, #note { flex:none; }
+/* The notes come last and stand above the words, so that these stay where they are, next to the line */
+#panel { position:relative; background:rgba(0,0,0,.86); padding:8px 22px 12px; display:flex; flex-direction:column; }
+#panel > * { flex:none; }
+#top { display:flex; gap:24px; color:var(--dim); font-size:15px; } #keys { flex:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }  /* one row, or a message would push the words down */
+#panel #state { white-space:nowrap; } #panel #state.error, #note.error { color:var(--urgent); }
+#panel #grammar { min-height:var(--room,0); } #panel #grammar h2 { margin-top:6px; } #grammar.none { visibility:hidden; }
+#panel #scroll { flex:0 1 auto; min-height:0; overflow-y:auto; margin-top:4px; }
+#more { position:absolute; right:22px; bottom:0; padding:1px 10px 3px; background:var(--sel); color:var(--fg); font-size:15px; pointer-events:none; }
+#panel table { margin:0; } #panel tr:first-child td { border-top:0; }
+#panel td.ja { width:32%; } #panel ol { padding:0; } #panel ol li { display:inline; } #panel ol li + li::before { content:" · "; color:var(--dim); }
+#panel.tight { padding-top:0; } #panel.tight #keys { display:none; }
+#words.two { display:flex; align-items:flex-start; gap:26px; } #words.two.rtl { flex-direction:row-reverse; }  /* the first words on the right */
+#words.two table { flex:1 1 0; min-width:0; } #words.two td.rtl { width:44%; padding-right:18px; }
+#lines { display:flex; flex-direction:column; align-items:center; gap:5px; }
+.line { background:rgba(0,0,0,.8); padding:2px 16px 6px; text-align:center; text-wrap:balance; color:var(--voice,#fff); font:calc(40px * var(--size,1))/1.5 "@FONT@","Noto Sans",sans-serif; max-width:min(100%,24em); }
+.v4, .v5, .v6, .v7 { box-shadow:inset 0 -4px var(--voice); }  /* the same four colours again, with a bar */
+.line p { margin:0; display:inline; }
+.line.ja { font:calc(40px * var(--size,1))/1.7 "Noto Sans CJK JP",sans-serif; word-break:keep-all; overflow-wrap:anywhere; max-width:min(100%,24em); }
+.line.he { max-width:min(100%,20em); font:500 calc(40px * var(--size,1))/1.5 var(--hebrew); }
+.line .w { border-bottom-color:transparent; margin:0 1px; } .line.chosen .w { border-bottom-color:currentColor; }
+.line rt { color:inherit; opacity:.9; font-size:.5em; } .line .pre { color:inherit; }  /* a second colour would be a second voice */
+.line .w:hover, .line .w.on { background:var(--voice,#fff); color:#000; }
+.line .w:hover rt, .line .w.on rt { color:var(--voice,#fff); opacity:1; }  /* it stands above that background */
+/* those that are over, or not the one that is explained */
+.line.past:not(.chosen), #frame:not([hidden]) ~ #lines .line:not(.chosen) { color:color-mix(in srgb, var(--voice,#fff) 85%, #000); --fg:#b4b4b4; }
+.line .en { font:calc(27px * var(--size,1))/1.4 "@FONT@","Noto Sans",sans-serif; color:var(--fg); direction:ltr; word-break:normal; }
+.missed { font:17px/1.5 "@FONT@","Noto Sans",sans-serif; direction:ltr; opacity:.75; }
+.still, .still * { cursor:none !important; }
+#note { background:rgba(0,0,0,.8); color:var(--fg); font-size:17px; padding:3px 14px; margin-top:5px; }
+</style>
+<script>
+const content = $("#content"), words = $("#words"), table = $("#words table"), grammar = $("#grammar");
+const keys = el("div", "", "", {id: "keys"}), area = el("div", "", words, {id: "scroll"}), more = el("div", "", "", {id: "more"});
+const panel = el("div", "", [el("div", "", [keys, el("div", "", "", {id: "state"})], {id: "top"}), grammar, area, more], {id: "panel"});
+const frame = el("div", "", panel, {id: "frame"}), lines = el("div", "", [], {id: "lines"}), note = el("div", "", "", {id: "note"});
+content.append(frame, lines, note); frame.hidden = note.hidden = more.hidden = true;
+let shown = [], chosen = null, videoLang = null;  // the lines on the screen; the id of the one that is explained
+panel.style.zoom = 1;
+let told = false;  // the keys, once
+let tallest = 800, scale = 1;  // for all; the panel's letters grow less than those of the lines
+
+let mouse;  // where it was last. WebKit reports a move also when something new is drawn under a mouse that lies still
+const moves = m => mouse && (m.screenX !== mouse[0] || m.screenY !== mouse[1]), html = document.documentElement;
+document.addEventListener("mousemove", m => { if (moves(m)) html.classList.remove("still"); mouse = [m.screenX, m.screenY]; });
+html.addEventListener("mouseleave", () => html.classList.add("still"));
+html.classList.add("still");  // mpv hides the pointer: a line that appears under it does not bring it back
+
+function drawLine(line) {
+  const e = el("div", ["line", videoLang, line.voice === null ? "" : "v" + line.voice, line.past ? "past" : "",
+    line.id === chosen ? "chosen" : ""].join(" "), undefined, {lang: videoLang, dir: KNOWN[videoLang].rtl ? "rtl" : "ltr", "data-id": line.id});
+  setLang(videoLang);
+  if (line.id < 0) e.append(el("div", "missed", line.text));
+  else if (line.sentences) e.append(...line.sentences.map(s => sentence(s, videoLang))); else e.append(el("p", "", line.text));
+  for (const w of e.querySelectorAll(".w")) {
+    w.removeAttribute("title");  // it would cover the translation, and the panel says it already
+    if (line.id !== chosen) delete w.dataset.n;  // its numbers are those of another table
+  }
+  if (translation === "shown") e.append(el("div", "en", line.english || (line.awaits ? "…" : "\u00a0")));  // the place for it, so that nothing jumps
+  let aim;  // the mouse may pass over one line on its way from another to the words
+  e.addEventListener("mousemove", m => {
+    if (!aim && moves(m)) aim = setTimeout(() => { if (line.id !== chosen) send("line", {id: line.id}); }, 300);
+  });
+  e.addEventListener("mouseleave", () => { clearTimeout(aim); aim = 0; });
+  return e;
+}
+function narrow(e) {  // CSS leaves a box with several rows as wide as it may be, not as wide as they are
+  const row = document.createRange(), rows = [...e.querySelectorAll("p")].flatMap(p => [...p.getClientRects()]);
+  if (rows.length < 2) return;
+  for (const en of e.querySelectorAll(".en")) { row.selectNodeContents(en); rows.push(...row.getClientRects()); }
+  e.style.width = Math.ceil(Math.max(...rows.map(r => r.right)) - Math.min(...rows.map(r => r.left))) + 36 + "px";
+}
+function draw() { lines.replaceChildren(...shown.map(drawLine)); [...lines.children].forEach(narrow); tighten(); fitStrip(); }
+function tighten() {  // large lines high up leave little room: then for the words, with the notes below them
+  panel.classList.remove("tight"); panel.insertBefore(grammar, area); panel.style.zoom = scale;
+  if (frame.hidden) return;
+  fitStrip();
+  if (area.clientHeight + 1 >= Math.min(area.scrollHeight, 200)) return;
+  panel.classList.add("tight"); area.append(grammar); panel.style.zoom = 1;
+  grammar.hidden ||= grammar.classList.contains("none"); grammar.className = ""; panel.style.removeProperty("--room");
+}
+function fitStrip() {  // the panel gets what the lines leave of the height
+  const own = lines.offsetHeight + (note.hidden ? 0 : note.offsetHeight + 5);
+  panel.style.maxHeight = Math.max(160, tallest - own - 10) / panel.style.zoom + "px";
+  below();
+  // Only the boxes catch the mouse; with the panel all between them too, so that it can go there without leaving
+  const boxes = (frame.hidden ? [...lines.children, ...(note.hidden ? [] : [note])] : [frame, lines]).map(e => {
+    const r = e.getBoundingClientRect(), bottom = e === frame ? lines.getBoundingClientRect().top : r.bottom + (e === lines ? 0 : 6);
+    return frame.hidden ? [r.x, r.y, r.width, bottom - r.y] : [0, r.y, window.innerWidth, bottom - r.y];
+  });
+  send("fit", {boxes});
+}
+function below() {  // how many words the panel has no room for
+  const end = area.getBoundingClientRect().bottom;
+  const hidden = [...words.querySelectorAll("tr")].filter(r => { const b = r.getBoundingClientRect(); return b.top + b.height * 0.6 > end; }).length;
+  more.hidden = !hidden; more.textContent = `↓ ${hidden} more`;
+}
+function columns() {  // without kanji a row needs little width
+  const rows = [...table.rows];
+  if (!KNOWN[lang].spaced || rows.length < 6) return;
+  words.classList.add("two"); words.classList.toggle("rtl", KNOWN[lang].rtl);
+  const second = el("table"), top = table.getBoundingClientRect(), half = top.top + top.height / 2;
+  words.append(second);  // now the first one is as wide as it will be
+  second.append(...rows.slice(rows.findIndex(r => { const b = r.getBoundingClientRect(); return b.top + b.height / 2 > half; })));
+}
+function room() {  // when they would push the words down, the notes get their place before they come
+  if (panel.classList.contains("tight")) return;
+  const free = parseFloat(panel.style.maxHeight) - panel.offsetHeight;
+  const full = free < 84 && grammar.hidden || grammar.classList.contains("none");
+  if (full) { grammar.classList.toggle("none", grammar.hidden); grammar.hidden = false; panel.style.setProperty("--room", "84px"); }
+}
+lines.addEventListener("mouseover", e => {
+  const line = e.target.closest(".line"), w = e.target.closest(".w[data-n]");
+  if (line) send("under", {id: +line.dataset.id});
+  if (w) $(`#panel [data-n="${w.dataset.n}"]`)?.scrollIntoView({block: "nearest"});
+});
+lines.addEventListener("mouseleave", () => send("under", {id: null}));
+area.addEventListener("scroll", below);
+new ResizeObserver(fitStrip).observe(panel);
+
+status = (message, error) => { $("#state").textContent = message || ""; $("#state").className = error ? "error" : ""; };
+const inWindow = receive;
+receive = d => {
+  if (d.event === "lines") { shown = d.lines; videoLang = d.lang; translation = d.translation; draw(); }
+  else if (d.event === "size") {
+    tallest = d.height; scale = 1 + (d.size - 1) * 0.6;
+    document.body.style.setProperty("--size", d.size); draw();
+  }
+  else if (d.event === "note") { note.textContent = d.message; note.hidden = !d.message; note.className = d.error ? "error" : ""; fitStrip(); }
+  else if (d.event === "details") {
+    llm = ""; tries = []; words.replaceChildren(table); words.className = ""; table.replaceChildren(); $("#grammar ul").replaceChildren();
+    grammar.hidden = true; grammar.className = ""; panel.style.removeProperty("--room");
+    chosen = d.id; setLang(d.lang); spelling = d.spelling; showSpelling();
+    keys.textContent = hint() + (told ? "" : " · t translation · r R higher, lower · F G smaller, larger · Ctrl+↑ again · Ctrl+← → other lines · Alt+u other language");
+    told = true;
+    renderWords(d); words.hidden = false; frame.hidden = false; columns(); area.scrollTop = 0; status(""); draw(); room(); fitStrip();
+  } else if (d.event === "plain") { if (chosen !== null) { chosen = null; frame.hidden = true; draw(); } }
+  else if (d.event === "llm") {
+    inWindow(d);
+    room();
+    const line = shown.find(l => l.id === chosen), said = $("#translation").textContent;
+    if (line && !line.english && said && d.state === "done") { line.english = said; draw(); }
+  }
+  else if (d.event === "speech" || d.event === "error") inWindow(d);
+};
+</script>

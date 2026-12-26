@@ -1,0 +1,88 @@
+name: Install
+
+# The installation as docs/install.md describes it, with its own list of packages, on a new Ubuntu.
+# On a change to what it uses, and every Monday: packages, uv and PyPI move on their own.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "install.sh"
+      - "requirements.in"
+      - "constraints.txt"
+      - "bin/**"
+      - "share/completions/**"
+      - "share/man/**"
+      - "share/systemd/**"
+      - "share/yomyomi/versions.json"
+      - "share/yomyomi/yomi/**"
+      - "docs/install.md"
+      - ".github/scripts/**"
+      - ".github/workflows/install.yml"
+  pull_request:
+    paths:
+      - "install.sh"
+      - "requirements.in"
+      - "constraints.txt"
+      - "bin/**"
+      - "share/completions/**"
+      - "share/man/**"
+      - "share/systemd/**"
+      - "share/yomyomi/versions.json"
+      - "share/yomyomi/yomi/**"
+      - "docs/install.md"
+      - ".github/scripts/**"
+      - ".github/workflows/install.yml"
+  schedule:
+    - cron: "41 5 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+concurrency:
+  group: install-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  install:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: the packages that docs/install.md names
+        run: .github/scripts/documented-packages.sh | xargs .github/scripts/apt-install.sh
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: false
+      - name: systemd for this user, as after a login
+        run: |
+          sudo loginctl enable-linger "$USER"
+          echo "XDG_RUNTIME_DIR=/run/user/$(id -u)" >> "$GITHUB_ENV"
+      - run: ./install.sh check
+      - run: ./install.sh program
+      - name: the man pages, and the units, one of which names a page
+        run: |
+          .github/scripts/apt-install.sh man-db
+          export PATH="$HOME/.local/bin:$PATH"
+          man -w yomyomi yomyomi-subs yomyomi-update
+          man -w 5 yomyomi
+          yomyomi --version | grep -F "($(git describe --always))"
+          systemd-analyze --user verify ~/.config/systemd/user/yomyomi-update.{service,timer}
+      - name: the Python packages, without a graphics card
+        run: ./install.sh venv
+      - name: every module loads
+        run: .github/scripts/import-all.sh
+      - name: again, over what is there
+        run: ./install.sh program venv
+      - name: nothing is left
+        run: |
+          ./install.sh uninstall <<< y
+          test ! -e ~/.local/share/yomyomi
+          test -z "$(find ~/.local/bin ~/.local/share ~/.config/systemd/user -name '*yomyomi*')"

@@ -1,0 +1,310 @@
+.\" The options, keys, files and variables here are compared with the code by test/test_man.py.
+.Dd December 27, 2026
+.Dt YOMYOMI 1
+.Os yomyomi
+.\" Never hyphenated: people copy and search these
+.hw yomyomi update kanjidic kanjium
+.Sh NAME
+.Nm yomyomi
+.Nd read Japanese or Hebrew text on the screen
+.Sh SYNOPSIS
+.Nm
+.Op Fl d Ar direction
+.Op Fl l Ar language
+.Op Fl p | Fl t Ar text | Fl i Ar file
+.Nm
+.Fl \-quit
+.Sh DESCRIPTION
+.Nm
+reads text and explains it in a window.
+Without
+.Fl p ,
+.Fl t
+or
+.Fl i
+it lets you select an area of the screen.
+Escape gives up.
+.Pp
+The window shows:
+.Bl -bullet -compact
+.It
+the text, with furigana or nikud;
+.It
+a translation;
+.It
+each word with its dictionary form, grammar and meaning;
+.It
+notes on the grammar, if there are any.
+.El
+.Pp
+Translation, notes and the meanings of Hebrew words come from a language model in Ollama, on your computer.
+They can be wrong.
+.Pp
+The first
+.Nm
+stays in the foreground.
+Later calls hand their text over to it, and end.
+It stays for 15 minutes after its window was closed, so that the next text is read quickly.
+Then it ends and frees the memory.
+.Pp
+.Xr slurp 1
+selects the area, and
+.Xr grim 1
+takes the picture.
+On KDE Plasma, Spectacle takes it.
+Where
+.Xr slurp 1
+cannot work, as in GNOME, the desktop's own tool does both.
+.Sh OPTIONS
+.Bl -tag -width Ds
+.It Fl p , \-primary
+Use the text marked with the mouse (the primary selection).
+.It Fl t , \-text Ar text
+Use this text.
+The shell may keep it in its history.
+.It Fl i , \-image Ar file
+Use an image file: PNG, JPEG, WebP or another kind that OpenCV reads.
+.It Fl l , \-lang Ar language
+The language of the text:
+.Cm ja
+or
+.Cm he .
+Only those in the setting
+.Ic languages
+are allowed, see
+.Xr yomyomi 5 .
+Without this option the language is detected.
+.It Fl d , \-direction Ar direction
+How Japanese text runs:
+.Cm v
+(vertically),
+.Cm h
+(horizontally) or
+.Cm auto
+(find out).
+It is kept for later calls.
+.It Fl \-quit
+End the
+.Nm
+that runs.
+Changed settings count from its next start.
+.It Fl h , \-help
+Show a summary, and end.
+.It Fl \-version
+Show the release and the commit that was installed, and end.
+.El
+.Sh THE WINDOW
+.Ss Keys
+.Bl -tag -width Ds -compact
+.It Ic Space
+speak, or stop
+.It Ic v
+female or male voice
+.It Ic t
+hide or show the translation
+.It Ic f
+hide or show the furigana
+.It Ic k
+show or hide the kanji of words written in kana
+.It Ic e
+edit the text; then
+.Ql Ctrl+Enter
+analyses it, and
+.Ql Escape
+leaves it as it was
+.It Ic c
+copy the whole text
+.It Ic Ctrl+c
+copy what is marked
+.It Ic C
+copy with furigana for Anki: what is marked, else the whole text
+.It Ic l
+read it as the other language
+.It Ic d
+read Japanese in the other direction; pressed again, automatic
+.It Ic r
+another answer of the language model
+.It Ic R
+the answer before; after the first comes the last
+.It Ic a
+ask the language model about the text; the word under the mouse, or what is marked, comes along
+.It Ic m
+the next language model for this language, if Ollama has more than one of those in the settings
+.It Ic F , Ic G
+smaller, larger
+.It Ic Tab , Ic Enter
+reach and press everything that can be clicked
+.It Ic Escape , Ic q
+close
+.El
+.Pp
+Voice, direction, size,
+.Ic t ,
+.Ic f ,
+.Ic k
+and
+.Ic m
+are remembered.
+.Ss Mouse
+A click on a word opens it in a dictionary.
+Preset is GoldenDict.
+Clicks with Shift or Ctrl can open others:
+.Xr yomyomi 5 .
+A click on a note sign speaks a word or a sentence.
+The button
+.Dq Updates
+is there when
+.Xr yomyomi\-update 1
+has found some.
+.Sh VIDEOS
+.Ql Ctrl+u
+in
+.Xr mpv 1
+shows what is said in a Japanese or Hebrew video as text over the picture.
+.Ql Ctrl+u
+again turns it off.
+The text comes from subtitles, from subtitles that are part of the picture, or from the sound.
+When the video pauses, or the mouse rests on the text, the words are explained.
+.Pp
+While the text is on:
+.Pp
+.Bl -tag -width Ds -compact
+.It Ic Ctrl+Left , Ic Ctrl+Right
+the line before, the line after
+.It Ic Ctrl+Up
+this line again
+.It Ic t
+hide or show the translation, in the window too
+.It Ic r , Ic R
+text higher, lower; kept for the videos of a folder
+.It Ic F , Ic G
+text smaller, larger; kept for all videos
+.It Ic z , Ic Z
+subtitles and lyrics earlier, later (mpv's own keys)
+.It Ic Alt+u
+the other language, if the wrong one was heard
+.It Ic Alt+l
+the lyrics of a song, up to 15 minutes long; asks lrclib.net for title and singer
+.El
+.Pp
+Another key instead of
+.Ql Ctrl+u ,
+in
+.Pa \(ti/.config/mpv/input.conf :
+.Bd -literal -offset indent -compact
+Ctrl+j script\-binding yomyomi/toggle
+.Ed
+.Pp
+.Xr yomyomi\-subs 1
+hears and translates whole videos beforehand.
+.Sh ENVIRONMENT
+.Bl -tag -width Ds
+.It Ev XDG_CONFIG_HOME
+Replaces
+.Pa \(ti/.config .
+.It Ev XDG_STATE_HOME
+Replaces
+.Pa \(ti/.local/state .
+.It Ev XDG_RUNTIME_DIR
+Where the picture of the area is kept until the next one, or until
+.Nm
+ends.
+Without it: the usual folder for temporary files.
+.It Ev HYPRLAND_INSTANCE_SIGNATURE , NIRI_SOCKET , SWAYSOCK , XDG_CURRENT_DESKTOP
+Are set by the desktop.
+They tell which one can be asked where windows are.
+.It Ev YOMYOMI_BASE
+Replaces
+.Pa \(ti/.local/share/yomyomi ,
+for trials on a copy.
+It runs beside the installed
+.Nm .
+.El
+.Sh FILES
+.Bl -tag -width Ds
+.It Pa \(ti/.config/yomyomi/settings.toml
+Settings:
+.Xr yomyomi 5 .
+.It Pa \(ti/.config/mpv/scripts/yomyomi.lua
+The script for
+.Xr mpv 1 .
+.It Pa \(ti/.local/share/yomyomi
+The program, its Python packages and the dictionaries.
+.It Pa \(ti/.local/state/yomyomi
+What is remembered, each in a file of its own:
+.Pa direction , furigana , model\-he , model\-ja , size , spelling , translation
+and
+.Pa voice
+for the window,
+.Pa strip\-size
+for the text over videos.
+.It Pa \(ti/.local/state/yomyomi/heights.json
+The height of the text for folders of videos.
+The folders are stored as hashes.
+.It Pa \(ti/.local/state/yomyomi/video.log
+Errors of the last video.
+It holds no texts and no names, unless
+.Ic debug
+is set.
+.El
+.Pp
+Errors of the window go to standard error.
+.Sh EXIT STATUS
+.Bl -tag -width Ds
+.It 0
+The text was taken, or the selection was given up.
+.It 1
+There is nothing to read: no text is marked, the file cannot be read, or no picture could be taken.
+Other errors end with 1, too.
+.It 2
+An option is wrong.
+.El
+.Pp
+What goes wrong later is shown in the window.
+.Sh EXAMPLES
+Select an area of the screen:
+.Bd -literal -offset indent -compact
+$ yomyomi
+.Ed
+.Pp
+The same with a key, in the configuration of
+.Xr sway 1 :
+.Bd -literal -offset indent -compact
+bindsym \-\-no\-repeat Mod4+u exec \(ti/.local/bin/yomyomi
+.Ed
+.Pp
+Read the text marked with the mouse:
+.Bd -literal -offset indent -compact
+$ yomyomi \-p
+.Ed
+.Pp
+Read a scan in Hebrew:
+.Bd -literal -offset indent -compact
+$ yomyomi \-l he \-i scan.png
+.Ed
+.Pp
+Free the memory at once:
+.Bd -literal -offset indent -compact
+$ yomyomi \-\-quit
+.Ed
+.Sh SEE ALSO
+.Xr grim 1 ,
+.Xr mpv 1 ,
+.Xr slurp 1 ,
+.Xr wl\-paste 1 ,
+.Xr yomyomi\-subs 1 ,
+.Xr yomyomi\-update 1 ,
+.Xr yomyomi 5
+.Pp
+All pages:
+.Lk https://twwn.github.io/yomyomi/
+.Sh BUGS
+Handwriting is not read.
+Japanese on a busy background may come out wrong:
+.Ic e
+corrects it.
+.Pp
+To report others:
+.Bd -literal -offset indent -compact
+https://github.com/twwn/yomyomi/issues
+.Ed

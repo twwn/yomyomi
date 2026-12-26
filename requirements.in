@@ -1,0 +1,19 @@
+# What the worker needs; the same list as "packages" in share/yomyomi/versions.json.
+# constraints.txt has the versions that were tested together: docs/development.md.
+torch
+torchaudio
+transformers
+meikiocr
+himotoki
+budoux
+phonikud
+phonikud-onnx
+soundfile
+requests
+pyarrow
+numpy
+onnx
+onnxruntime
+pyclipper
+pillow
+opencv-python-headless

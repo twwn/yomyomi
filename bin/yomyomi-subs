@@ -1,0 +1,4 @@
+#!/bin/sh
+# yomyomi-subs: writes subtitle files for Japanese and Hebrew videos (yomyomi-subs --help)
+base=${YOMYOMI_BASE:-$HOME/.local/share/yomyomi}  # the variable is for trials on a copy
+exec "$base/venv/bin/python" -I "$base/prepare.py" "$@"

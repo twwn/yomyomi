@@ -1,0 +1,46 @@
+# The documentation as a website: https://twwn.github.io/yomyomi/
+# .github/workflows/pages.yml puts the pages beside this file and builds them with the plugins that GitHub has for
+# plain Markdown: a page needs no front matter, its title is its heading.
+
+title: yomyomi
+description: Reads Japanese and Hebrew with you, from the screen and in videos.
+url: https://twwn.github.io
+baseurl: /yomyomi
+repository: twwn/yomyomi
+
+remote_theme: just-the-docs/just-the-docs@2ed4c0af735e95af5c0dcf7a605b07d903005b4e  # v0.12.0
+plugins:
+  - jekyll-remote-theme
+include:  # which are no pages otherwise
+  - CONTRIBUTING.md
+readme_index:
+  with_frontmatter: true
+
+favicon_ico: share/yomyomi/yomyomi.svg
+heading_anchors: true
+enable_copy_code_button: true
+back_to_top: true
+back_to_top_text: Back to top
+aux_links:
+  yomyomi on GitHub: https://github.com/twwn/yomyomi
+footer_content: 'yomyomi is free software under the <a href="https://github.com/twwn/yomyomi/blob/main/LICENSE">MIT license</a>.'
+
+# The sidebar, in the order of docs/README.md. test/test_repo.py looks whether a page is missing
+defaults:
+  - {scope: {path: ""}, values: {layout: default}}
+  - {scope: {path: README.md}, values: {title: Home, nav_order: 1}}
+  - {scope: {path: docs/README.md}, values: {nav_exclude: true}}
+  - {scope: {path: docs/images/README.md}, values: {nav_exclude: true}}
+  - {scope: {path: test/recorded/README.md}, values: {nav_exclude: true}}
+  - {scope: {path: docs/install.md}, values: {nav_order: 2}}
+  - {scope: {path: docs/window.md}, values: {nav_order: 3}}
+  - {scope: {path: docs/videos.md}, values: {nav_order: 4}}
+  - {scope: {path: docs/subtitles.md}, values: {nav_order: 5}}
+  - {scope: {path: docs/settings.md}, values: {nav_order: 6}}
+  - {scope: {path: docs/troubleshooting.md}, values: {nav_order: 7}}
+  - {scope: {path: docs/privacy.md}, values: {nav_order: 8}}
+  - {scope: {path: docs/development.md}, values: {nav_order: 9}}
+  - {scope: {path: CONTRIBUTING.md}, values: {nav_order: 10}}
+  - {scope: {path: SECURITY.md}, values: {nav_order: 11}}
+  - {scope: {path: ChangeLog.md}, values: {nav_order: 12}}
+  - {scope: {path: THIRD-PARTY.md}, values: {title: Licences, nav_order: 13}}

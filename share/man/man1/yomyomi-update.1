@@ -1,0 +1,178 @@
+.\" The options, files and variables here are compared with the code by test/test_man.py.
+.Dd December 27, 2026
+.Dt YOMYOMI\-UPDATE 1
+.Os yomyomi
+.\" Never hyphenated: people copy and search these
+.hw yomyomi update kanjidic kanjium
+.Sh NAME
+.Nm yomyomi\-update
+.Nd update the models and programs that yomyomi uses
+.Sh SYNOPSIS
+.Nm
+.Nm
+.Fl \-check | \-notify
+.Nm
+.Fl \-fetch | \-join | \-dictionaries | \-adopt Ar file
+.Sh DESCRIPTION
+Without an option,
+.Nm
+opens a window.
+It looks for updates and lists them with their sizes.
+Nothing is installed without a click.
+.Pp
+After an update it runs the self-test: known examples are read, analysed and spoken.
+If one comes out wrong, the versions from before return.
+They also return when you cancel an update.
+If an update was interrupted, for example by a power cut, the next window puts them back first.
+.Pp
+.Nm
+looks for:
+.Bl -bullet -compact
+.It
+models from Hugging Face, if one of the files used here has changed;
+.It
+Python packages;
+.It
+the language models in Ollama.
+.El
+.Pp
+For Japanese also:
+.Bl -bullet -compact
+.It
+the text recognition from GitHub;
+.It
+Mecari and the dictionaries, after a month;
+.It
+VOICEVOX, if
+.Pa install.sh
+has installed it.
+.El
+.Pp
+.Nm
+does not look for a new version of yomyomi itself.
+For that, in the folder that you cloned:
+.Bd -literal -offset indent
+git pull
+\&./install.sh
+.Ed
+.Sh OPTIONS
+Only one can be used.
+.Bl -tag -width Ds
+.It Fl \-check
+Look for updates, and print them.
+Nothing is installed.
+The button
+.Dq Updates
+in the window of
+.Xr yomyomi 1
+then shows how many there are.
+.It Fl \-notify
+The same, and a notification if there are some.
+A click on it opens the window.
+.Pa yomyomi\-update.timer
+uses this.
+.It Fl h , \-help
+Show a summary, and end.
+.It Fl \-version
+Show the release and the commit that was installed, and end.
+.El
+.Pp
+These do parts of the installation.
+.Pa install.sh
+calls them.
+They install without asking:
+.Bl -tag -width Ds
+.It Fl \-fetch
+Download the models at the versions in
+.Pa versions.json .
+What is there is not downloaded again.
+.It Fl \-join
+Make the models for Ollama that it does not have itself.
+.It Fl \-dictionaries
+Build the Japanese dictionaries again, from their current sources.
+This takes about ten minutes and up to 6 GB of memory.
+It is needed after a change to
+.Pa accents.tsv ,
+see
+.Xr yomyomi 5 .
+.It Fl \-adopt Ar file
+Take over the versions in this
+.Pa versions.json .
+Those that an update has raised since stay.
+.El
+.Sh EVERY WEEK
+A look every week, with a notification if there is something:
+.Bd -literal -offset indent -compact
+$ systemctl \-\-user enable \-\-now yomyomi\-update.timer
+.Ed
+.Pp
+It looks on Saturdays at 11:00, or later if the computer was off.
+Without a network it tries again every 20 minutes, a few times.
+.Pp
+To stop it:
+.Bd -literal -offset indent -compact
+$ systemctl \-\-user disable \-\-now yomyomi\-update.timer
+.Ed
+.Sh ENVIRONMENT
+.Bl -tag -width Ds
+.It Ev HF_HUB_CACHE , HF_HOME , XDG_CACHE_HOME
+Where the models are, as for all programs that use Hugging Face.
+.Fl \-fetch
+reads them, and notes the folder in
+.Pa models\-folder .
+Everything else looks there.
+.It Ev XDG_CONFIG_HOME
+Replaces
+.Pa \(ti/.config .
+.It Ev XDG_STATE_HOME
+Replaces
+.Pa \(ti/.local/state .
+.It Ev YOMYOMI_BASE
+Replaces
+.Pa \(ti/.local/share/yomyomi ,
+for trials on a copy.
+.El
+.Sh FILES
+.Bl -tag -width Ds
+.It Pa \(ti/.local/share/yomyomi/versions.json
+The versions in use.
+.It Pa \(ti/.local/share/yomyomi/models\-folder
+Where the models are.
+.It Pa \(ti/.local/share/yomyomi/torch\-backend
+Which build of PyTorch is used, if it is not the one for NVIDIA cards.
+.It Pa \(ti/.local/state/yomyomi/updates.json
+What the last look has found.
+.It Pa \(ti/.local/state/yomyomi/unfinished.json
+Is there while an update runs: what has to be put back if it fails.
+.Pa packages\-before.txt
+beside it lists the Python packages from before.
+.It Pa \(ti/.local/state/yomyomi/update.lock
+Keeps a second window from installing at the same time.
+.It Pa \(ti/.config/systemd/user/yomyomi\-update.timer
+Starts
+.Pa yomyomi\-update.service
+beside it.
+.It Pa \(ti/.config/systemd/user/voicevox\-engine.service
+Starts VOICEVOX.
+An update writes the new version into it.
+.El
+.Sh EXIT STATUS
+.Bl -tag -width Ds
+.It 0
+The work is done.
+.Fl \-check
+always ends with 0 when it has looked, also if there is no network: it then prints
+.Dq not checked .
+.It 1
+Something failed.
+.Fl \-notify :
+nearly nothing could be checked, as without a network.
+.It 2
+An option is wrong.
+.El
+.Sh SEE ALSO
+.Xr systemctl 1 ,
+.Xr yomyomi 1 ,
+.Xr yomyomi 5
+.Pp
+.Lk https://twwn.github.io/yomyomi/docs/install.html

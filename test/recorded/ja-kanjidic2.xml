@@ -1,0 +1,288 @@
+<kanjidic2>
+<header>
+
+<file_version>4</file_version>
+<database_version>2026-360</database_version>
+<date_of_creation>2026-12-26</date_of_creation>
+</header>
+
+<character>
+<literal>回</literal>
+<misc>
+<grade>2</grade>
+<stroke_count>6</stroke_count>
+<variant var_type="jis208">1-49-37</variant>
+<variant var_type="deroo">3675</variant>
+<freq>50</freq>
+<jlpt>3</jlpt>
+</misc>
+<reading_meaning>
+<rmgroup>
+<reading r_type="pinyin">hui2</reading>
+<reading r_type="korean_r">hoe</reading>
+<reading r_type="korean_h">회</reading>
+<reading r_type="vietnam">Hồi</reading>
+<reading r_type="vietnam">Hối</reading>
+<reading r_type="ja_on">カイ</reading>
+<reading r_type="ja_on">エ</reading>
+<reading r_type="ja_kun">まわ.る</reading>
+<reading r_type="ja_kun">-まわ.る</reading>
+<reading r_type="ja_kun">-まわ.り</reading>
+<reading r_type="ja_kun">まわ.す</reading>
+<reading r_type="ja_kun">-まわ.す</reading>
+<reading r_type="ja_kun">まわ.し-</reading>
+<reading r_type="ja_kun">-まわ.し</reading>
+<reading r_type="ja_kun">もとお.る</reading>
+<reading r_type="ja_kun">か.える</reading>
+<meaning>-times</meaning>
+<meaning>round</meaning>
+<meaning>game</meaning>
+<meaning>revolve</meaning>
+<meaning>counter for occurrences</meaning>
+<meaning m_lang="fr">tourner</meaning>
+<meaning m_lang="fr">fois</meaning>
+<meaning m_lang="fr">rond</meaning>
+<meaning m_lang="fr">manche (jeu)</meaning>
+<meaning m_lang="fr">tour</meaning>
+<meaning m_lang="fr">révolution</meaning>
+<meaning m_lang="fr">récurrence</meaning>
+<meaning m_lang="fr">compteur de fois</meaning>
+<meaning m_lang="es">girar</meaning>
+<meaning m_lang="es">volver al principio</meaning>
+<meaning m_lang="es">evitar</meaning>
+<meaning m_lang="es">vez</meaning>
+<meaning m_lang="es">dar vueltas</meaning>
+<meaning m_lang="es">rodar</meaning>
+<meaning m_lang="pt">-vêzes</meaning>
+<meaning m_lang="pt">redondo</meaning>
+<meaning m_lang="pt">jogo</meaning>
+<meaning m_lang="pt">revolver</meaning>
+<meaning m_lang="pt">sufixo para contagem de para ocorrências</meaning>
+<meaning m_lang="pt">girar</meaning>
+</rmgroup>
+</reading_meaning>
+</character>
+
+<character>
+<literal>吾</literal>
+<misc>
+<grade>9</grade>
+<stroke_count>7</stroke_count>
+<freq>1828</freq>
+<jlpt>1</jlpt>
+</misc>
+<reading_meaning>
+<rmgroup>
+<reading r_type="pinyin">wu2</reading>
+<reading r_type="korean_r">o</reading>
+<reading r_type="korean_h">오</reading>
+<reading r_type="vietnam">Ngô</reading>
+<reading r_type="ja_on">ゴ</reading>
+<reading r_type="ja_kun">われ</reading>
+<reading r_type="ja_kun">わが-</reading>
+<reading r_type="ja_kun">あ-</reading>
+<meaning>I</meaning>
+<meaning>my</meaning>
+<meaning>our</meaning>
+<meaning>one's own</meaning>
+<meaning m_lang="fr">moi</meaning>
+<meaning m_lang="fr">mon</meaning>
+<meaning m_lang="fr">notre</meaning>
+<meaning m_lang="fr">son propre</meaning>
+<meaning m_lang="es">yo</meaning>
+<meaning m_lang="es">mi</meaning>
+<meaning m_lang="es">nuestro</meaning>
+</rmgroup>
+<nanori>あ</nanori>
+<nanori>あが</nanori>
+</reading_meaning>
+</character>
+
+<character>
+<literal>檎</literal>
+<misc>
+<grade>9</grade>
+<stroke_count>17</stroke_count>
+</misc>
+<reading_meaning>
+<rmgroup>
+<reading r_type="pinyin">qin2</reading>
+<reading r_type="korean_r">geum</reading>
+<reading r_type="korean_h">금</reading>
+<reading r_type="vietnam">Cầm</reading>
+<reading r_type="ja_on">キン</reading>
+<reading r_type="ja_on">ゴン</reading>
+<reading r_type="ja_on">ゴ</reading>
+<meaning>apple</meaning>
+</rmgroup>
+</reading_meaning>
+</character>
+
+<character>
+<literal>者</literal>
+<misc>
+<grade>3</grade>
+<stroke_count>8</stroke_count>
+<variant var_type="jis213">1-90-36</variant>
+<freq>38</freq>
+<jlpt>3</jlpt>
+</misc>
+<reading_meaning>
+<rmgroup>
+<reading r_type="pinyin">zhe3</reading>
+<reading r_type="korean_r">ja</reading>
+<reading r_type="korean_h">자</reading>
+<reading r_type="vietnam">Giả</reading>
+<reading r_type="ja_on">シャ</reading>
+<reading r_type="ja_kun">もの</reading>
+<meaning>someone</meaning>
+<meaning>person</meaning>
+<meaning m_lang="fr">personne</meaning>
+<meaning m_lang="fr">quelqu'un</meaning>
+<meaning m_lang="es">persona</meaning>
+<meaning m_lang="pt">alguém</meaning>
+<meaning m_lang="pt">pessoa</meaning>
+</rmgroup>
+</reading_meaning>
+</character>
+
+<character>
+<literal>中</literal>
+<misc>
+<grade>1</grade>
+<stroke_count>4</stroke_count>
+<freq>11</freq>
+<jlpt>4</jlpt>
+</misc>
+<reading_meaning>
+<rmgroup>
+<reading r_type="pinyin">zhong1</reading>
+<reading r_type="pinyin">zhong4</reading>
+<reading r_type="korean_r">jung</reading>
+<reading r_type="korean_h">중</reading>
+<reading r_type="vietnam">Trung</reading>
+<reading r_type="vietnam">Trúng</reading>
+<reading r_type="ja_on">チュウ</reading>
+<reading r_type="ja_kun">なか</reading>
+<reading r_type="ja_kun">うち</reading>
+<reading r_type="ja_kun">あた.る</reading>
+<meaning>in</meaning>
+<meaning>inside</meaning>
+<meaning>middle</meaning>
+<meaning>mean</meaning>
+<meaning>center</meaning>
+<meaning m_lang="fr">dans</meaning>
+<meaning m_lang="fr">dedans</meaning>
+<meaning m_lang="fr">à l'intérieur</meaning>
+<meaning m_lang="fr">milieu</meaning>
+<meaning m_lang="fr">centre</meaning>
+<meaning m_lang="fr">moyenne</meaning>
+<meaning m_lang="es">centro</meaning>
+<meaning m_lang="es">dentro</meaning>
+<meaning m_lang="es">interior</meaning>
+<meaning m_lang="es">medio</meaning>
+<meaning m_lang="pt">em</meaning>
+<meaning m_lang="pt">interior</meaning>
+<meaning m_lang="pt">médio</meaning>
+<meaning m_lang="pt">meio</meaning>
+<meaning m_lang="pt">centro</meaning>
+</rmgroup>
+<nanori>あたる</nanori>
+<nanori>かなえ</nanori>
+</reading_meaning>
+</character>
+
+<character>
+<literal>猫</literal>
+<misc>
+<grade>8</grade>
+<stroke_count>11</stroke_count>
+<variant var_type="jis212">1-63-05</variant>
+<freq>1702</freq>
+<jlpt>2</jlpt>
+</misc>
+<reading_meaning>
+<rmgroup>
+<reading r_type="pinyin">mao1</reading>
+<reading r_type="pinyin">mao2</reading>
+<reading r_type="korean_r">myo</reading>
+<reading r_type="korean_h">묘</reading>
+<reading r_type="vietnam">Miêu</reading>
+<reading r_type="ja_on">ビョウ</reading>
+<reading r_type="ja_kun">ねこ</reading>
+<meaning>cat</meaning>
+<meaning m_lang="fr">chat</meaning>
+<meaning m_lang="es">gato</meaning>
+<meaning m_lang="pt">Gato</meaning>
+</rmgroup>
+</reading_meaning>
+</character>
+
+<character>
+<literal>輩</literal>
+<misc>
+<grade>8</grade>
+<stroke_count>15</stroke_count>
+<variant var_type="jis212">1-64-63</variant>
+<freq>1365</freq>
+<jlpt>1</jlpt>
+</misc>
+<reading_meaning>
+<rmgroup>
+<reading r_type="pinyin">bei4</reading>
+<reading r_type="korean_r">bae</reading>
+<reading r_type="korean_h">배</reading>
+<reading r_type="vietnam">Bối</reading>
+<reading r_type="ja_on">ハイ</reading>
+<reading r_type="ja_kun">-ばら</reading>
+<reading r_type="ja_kun">やから</reading>
+<reading r_type="ja_kun">やかい</reading>
+<reading r_type="ja_kun">ともがら</reading>
+<meaning>comrade</meaning>
+<meaning>fellow</meaning>
+<meaning>people</meaning>
+<meaning>companions</meaning>
+<meaning m_lang="fr">camarade</meaning>
+<meaning m_lang="fr">gens</meaning>
+<meaning m_lang="fr">compagnons</meaning>
+<meaning m_lang="es">camarada</meaning>
+<meaning m_lang="es">compañero</meaning>
+<meaning m_lang="es">colega</meaning>
+<meaning m_lang="es">sucesivamente</meaning>
+<meaning m_lang="pt">camarada</meaning>
+<meaning m_lang="pt">companheiro</meaning>
+<meaning m_lang="pt">colega</meaning>
+<meaning m_lang="pt">pessoas</meaning>
+</rmgroup>
+</reading_meaning>
+</character>
+
+<character>
+<literal>妖</literal>
+<misc>
+<grade>8</grade>
+<stroke_count>7</stroke_count>
+<freq>1964</freq>
+</misc>
+<reading_meaning>
+<rmgroup>
+<reading r_type="pinyin">yao1</reading>
+<reading r_type="korean_r">yo</reading>
+<reading r_type="korean_h">요</reading>
+<reading r_type="vietnam">Yêu</reading>
+<reading r_type="ja_on">ヨウ</reading>
+<reading r_type="ja_kun">あや.しい</reading>
+<reading r_type="ja_kun">なま.めく</reading>
+<reading r_type="ja_kun">わざわ.い</reading>
+<meaning>attractive</meaning>
+<meaning>bewitching</meaning>
+<meaning>calamity</meaning>
+<meaning m_lang="es">sospechoso</meaning>
+<meaning m_lang="es">dudoso</meaning>
+<meaning m_lang="es">hechicero</meaning>
+<meaning m_lang="es">cautivador</meaning>
+</rmgroup>
+</reading_meaning>
+</character>
+
+</kanjidic2>

@@ -1,0 +1,188 @@
+.\" The options, files and variables here are compared with the code by test/test_man.py.
+.Dd December 27, 2026
+.Dt YOMYOMI\-SUBS 1
+.Os yomyomi
+.\" Never hyphenated: people copy and search these
+.hw yomyomi update kanjidic kanjium
+.Sh NAME
+.Nm yomyomi\-subs
+.Nd write subtitles for Japanese and Hebrew videos
+.Sh SYNOPSIS
+.Nm
+.Op Fl fn
+.Op Fl l Ar language
+.Op Fl \-mkv
+.Op Fl \-srt
+.Ar video ...
+.Sh DESCRIPTION
+.Nm
+writes down what is said in videos, and translates it into English.
+It takes files, no addresses.
+Beside each video it writes:
+.Pp
+.Bl -tag -width Ds -compact
+.It Ar name Ns Pa .ja.ass No or Ar name Ns Pa .he.ass
+the lines, with a colour for each voice
+.It Ar name Ns Pa .en.ass
+their translation
+.El
+.Pp
+.Xr mpv 1
+finds both by their names.
+.Ql Ctrl+u
+in
+.Xr mpv 1
+uses them, see
+.Xr yomyomi 1 .
+.Pp
+The videos are never changed.
+Subtitle files that somebody else has made are never overwritten.
+.Ss Where the text comes from
+.Bl -enum -compact
+.It
+Japanese or Hebrew subtitles, or an LRC file with lyrics.
+Only the voices are then heard.
+.It
+Such subtitles as part of the picture.
+.It
+The sound.
+.El
+.Pp
+If there are English subtitles, nothing is translated.
+.Pp
+Subtitles count if they are in the video, or in a file beside it.
+The file has the name of the video, then a language if you like, then
+.Pa .ass , .ssa , .srt , .vtt
+or
+.Pa .lrc :
+.Pa episode.srt , episode.ja.srt , episode.en.sdh.srt .
+.Pp
+Not used are subtitles stored as pictures (DVD, Blu-ray), and tracks that are forced or have only signs or songs.
+.Ss A second run
+What is there already is kept, and only what is missing is added.
+After
+.Fl n ,
+a run without it adds the translation.
+.Fl f
+makes both again.
+A copy from
+.Fl \-mkv
+is replaced only with
+.Fl f .
+.Sh OPTIONS
+.Bl -tag -width Ds
+.It Fl l , \-lang Ar language
+The language that is spoken:
+.Cm ja
+or
+.Cm he .
+Only those in the setting
+.Ic languages
+are allowed, see
+.Xr yomyomi 5 .
+Without this option the file tells the language of its sound.
+If it does not, the language is heard.
+If it names another language, the video fails.
+.It Fl n , \-no\-translation
+Do not translate.
+Ollama is not needed then.
+.It Fl f , \-force
+Write the files of the last time again.
+This leaves SRT files alone, as they do not tell who made them: delete those first.
+.It Fl \-mkv
+Write a copy of the video that contains the subtitles instead:
+.Ar name Ns Pa .subs.mkv .
+This needs
+.Xr mkvmerge 1 .
+.It Fl \-srt
+Write SRT, without voices.
+With
+.Fl \-mkv ,
+the copy gets them in this format.
+.It Fl h , \-help
+Show a summary, and end.
+So does a call without a video.
+.It Fl \-version
+Show the release and the commit that was installed, and end.
+.El
+.Sh ENVIRONMENT
+.Bl -tag -width Ds
+.It Ev XDG_CONFIG_HOME
+Replaces
+.Pa \(ti/.config .
+.It Ev XDG_STATE_HOME
+Replaces
+.Pa \(ti/.local/state .
+.It Ev XDG_RUNTIME_DIR
+Where temporary files go.
+Without it: the usual folder for them.
+.It Ev YOMYOMI_BASE
+Replaces
+.Pa \(ti/.local/share/yomyomi ,
+for trials on a copy.
+.El
+.Sh FILES
+.Bl -tag -width Ds
+.It Pa \(ti/.config/yomyomi/settings.toml
+Settings:
+.Xr yomyomi 5 .
+.Ic speech_on
+says whether the graphics card or the processor hears.
+.It Pa \(ti/.local/state/yomyomi/subs.log
+Errors of the last run.
+It holds no texts and no names, unless
+.Ic debug
+is set.
+.El
+.Sh EXIT STATUS
+.Bl -tag -width Ds
+.It 0
+All videos are done, or nothing was missing.
+.It 1
+At least one video failed; the others are done.
+Or
+.Ql Ctrl+c
+stopped the program.
+.It 2
+An option is wrong.
+.El
+.Sh EXAMPLES
+A video, and all of a folder:
+.Bd -literal -offset indent -compact
+$ yomyomi\-subs episode.mkv
+$ yomyomi\-subs *.mkv
+.Ed
+.Pp
+Listen for Japanese, although the file says that its sound is English:
+.Bd -literal -offset indent -compact
+$ yomyomi\-subs \-l ja episode.mkv
+.Ed
+.Pp
+Subtitles for another player, without a translation:
+.Bd -literal -offset indent -compact
+$ yomyomi\-subs \-\-srt \-n talk.mp4
+.Ed
+.Sh DIAGNOSTICS
+.Bl -tag -width Ds
+.It Its subtitles are there already
+Nothing was missing.
+.Fl f
+makes them again.
+.It Ollama, which translates, does not answer
+Start Ollama, or use
+.Fl n .
+.It its sound is said to be Dq eng
+The file names another language.
+If that is wrong, use
+.Fl l .
+.It is there, but no text can be read from it
+A subtitle file with this name is empty or damaged.
+Move it away first.
+.El
+.Sh SEE ALSO
+.Xr mkvmerge 1 ,
+.Xr mpv 1 ,
+.Xr yomyomi 1 ,
+.Xr yomyomi 5
+.Pp
+.Lk https://twwn.github.io/yomyomi/docs/subtitles.html

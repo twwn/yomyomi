@@ -1,0 +1,233 @@
+.\" The settings and their presets are compared with share/yomyomi/yomi/settings.py by test/test_man.py.
+.Dd December 27, 2026
+.Dt YOMYOMI 5
+.Os yomyomi
+.\" Never hyphenated: people copy and search these
+.hw yomyomi update kanjidic kanjium
+.Sh NAME
+.Nm yomyomi
+.Nd settings, kanji meanings and pitch accents of your own
+.Sh DESCRIPTION
+.Xr yomyomi 1 ,
+.Xr yomyomi\-subs 1
+and
+.Xr yomyomi\-update 1
+read their settings from
+.Pa \(ti/.config/yomyomi/settings.toml .
+The file is not needed: without it, the presets below count.
+Two more files beside it can hold
+.Sx KANJI MEANINGS
+and
+.Sx ACCENTS .
+.Pp
+.Bl -bullet -compact
+.It
+The file is written in TOML.
+.It
+Write only what differs from the preset.
+.It
+Settings that are one line stand above the first line in brackets, such as
+.Li [lookup.ja] .
+.It
+A wrong value is not used.
+A message on standard error names it.
+.It
+A change counts from the next start.
+.Ic yomyomi \-\-quit
+ends the
+.Xr yomyomi 1
+that runs in the background.
+.El
+.Sh SETTINGS
+Each one is shown with its preset.
+.Ss General
+.Bl -tag -width Ds
+.It Ic languages = [\(dqja\(dq, \(dqhe\(dq]
+What yomyomi reads: Japanese, Hebrew or both.
+Where a text could be either, the first one is taken.
+After adding one, run
+.Pa ./install.sh
+again.
+The models of one that you remove stay on the disk.
+.It Ic font = \(dqNoto Sans\(dq
+The font for everything in Latin letters.
+.It Ic debug = false
+Whether logs may hold your texts, names of files and all messages of errors.
+.El
+.Ss Dictionaries
+.Bl -tag -width Ds
+.It Ic lookup
+What a click on a word opens, in a table for each language:
+.Bd -literal
+[lookup.ja]
+click = {name = "GoldenDict", run = ["goldendict",
+    "\-s", "{word}"]}
+
+[lookup.he]
+click = {name = "GoldenDict", run = ["goldendict",
+    "\-s", "{word}"]}
+.Ed
+.Pp
+The keys are
+.Ic click ,
+.Ic shift
+and
+.Ic ctrl
+for a click alone, with Shift and with Ctrl, and
+.Ic kanji
+for a click on one of the kanji beside a word.
+A key that is left out keeps its preset; only
+.Ic click
+has one.
+.Pp
+.Ic name
+appears in the hints of the window.
+.Ic run
+is the program with its arguments.
+No shell reads it.
+.Li {word}
+is replaced by the word, percent-encoded in an address.
+.El
+.Ss Language models
+.Bl -tag -width Ds
+.It Ic llm
+The models in Ollama that translate and explain, in a table for each language:
+.Bd -literal
+[llm.ja]
+Gemma = ["gemma4:12b\-it\-qat\-drafted", false]
+
+[llm.he]
+Gemma = ["gemma4:12b\-it\-qat\-drafted", false]
+DictaLM = ["dicta\-il/DictaLM\-3.0\-24B\-Thinking:iq4_xs", true]
+.Ed
+.Pp
+On the left is a name for the button in the window.
+On the right are the model's name in Ollama, and whether it thinks before it answers.
+The first model is preset, and translates videos.
+.Ql m
+in the window takes the next.
+A table replaces the whole preset one of its language.
+.It Ic reading_model = \(dqjasmine\-yomi:0.8b\(dq
+The model that chooses the reading of a Japanese word that fits the sentence.
+.Li \(dq\(dq
+does without.
+.It Ic llm_keep_alive = \(dq5m\(dq
+How long a model stays loaded after its last answer.
+While the text over a video is on, that is 30 minutes.
+.It Ic context = 8192
+How much the model can read and write at once, in tokens.
+A long text gets twice as much.
+.It Ic llm_answer = 4000
+The longest answer, in tokens, with the thinking.
+.It Ic ollama = \(dqhttp://127.0.0.1:11434\(dq
+Where Ollama answers:
+.Li http:// ,
+computer and port, nothing more.
+Your texts go there without encryption.
+.El
+.Ss Voices
+.Bl -tag -width Ds
+.It Ic voicevox_voices = {female = 30, male = 11}
+The numbers of the Japanese voices in VOICEVOX.
+Each voice has terms of use of its own.
+One of the two can be left out, and keeps its preset.
+.It Ic voicevox = \(dqhttp://127.0.0.1:50021\(dq
+Where VOICEVOX answers, as for
+.Ic ollama .
+.It Ic hebrew_syllable = 165
+Milliseconds.
+Hebrew words with shorter syllables are slowed down towards it.
+.It Ic hebrew_gap = [45, 90]
+Milliseconds: the shortest and the longest gap between Hebrew words.
+.It Ic hebrew_pause = [250, 380]
+Milliseconds: the pause at a comma, and after a sentence, in Hebrew.
+.It Ic hebrew_noise = 0.4
+Variation of the sound of the Hebrew voices, 0 or more.
+.It Ic loudness = \-20
+Loudness of all voices, in dB.
+.El
+.Ss Processor and graphics card
+.Bl -tag -width Ds
+.It Ic speech_on = \(dqauto\(dq
+Where videos are heard.
+.Li \(dqauto\(dq
+takes the graphics card if it has 6 GB or more.
+.Li \(dqprocessor\(dq
+leaves the card to the language model.
+.It Ic threads
+The number of processor cores for each model.
+Preset: the fast cores, at most 8.
+.El
+.Sh KANJI MEANINGS
+.Pa \(ti/.config/yomyomi/kanji.tsv
+has meanings that take the place of KANJIDIC2's, for example the keywords of your course.
+It is in UTF-8, with one kanji per line and tabs between the columns:
+.Bl -enum -compact
+.It
+the kanji,
+.It
+its meanings,
+.It
+their source, which can be left out.
+.El
+.Pp
+Kanji that are not in the file keep the meanings of KANJIDIC2.
+.Sh ACCENTS
+.Pa \(ti/.config/yomyomi/accents.tsv
+has pitch accents that come before Kanjium's.
+It is in UTF-8, with one word per line and tabs between the columns:
+.Bl -enum -compact
+.It
+the word; empty for all words with this reading that Kanjium does not have,
+.It
+its reading in kana,
+.It
+its accents, with commas between them, the usual one first,
+.It
+their source, which can be left out.
+.El
+.Pp
+An accent is the number of the mora after which the pitch falls, 0 for none.
+A mora is one kana; one with a small ya, yu or yo counts as one.
+.Pp
+After a change, run
+.Ic yomyomi\-update \-\-dictionaries .
+.Sh ENVIRONMENT
+.Bl -tag -width Ds
+.It Ev XDG_CONFIG_HOME
+Replaces
+.Pa \(ti/.config .
+.El
+.Sh FILES
+.Bl -tag -width Ds
+.It Pa \(ti/.config/yomyomi/settings.toml
+.It Pa \(ti/.config/yomyomi/kanji.tsv
+.It Pa \(ti/.config/yomyomi/accents.tsv
+.It Pa \(ti/.local/share/yomyomi/dictionaries/japanese.db
+The accents are built into it.
+Do not pass it on if yours come from a commercial work.
+.El
+.Sh EXAMPLES
+Japanese only, and websites in place of GoldenDict:
+.Bd -literal -offset indent
+languages = ["ja"]
+
+[lookup.ja]
+click = {name = "Jisho", run = ["xdg\-open",
+    "https://jisho.org/search/{word}"]}
+kanji = {name = "Jisho", run = ["xdg\-open",
+    "https://jisho.org/search/{word}%20%23kanji"]}
+.Ed
+.Pp
+Another voice, and the graphics card for the language model alone:
+.Bd -literal -offset indent
+voicevox_voices = {female = 8}
+speech_on = "processor"
+.Ed
+.Sh SEE ALSO
+.Xr yomyomi 1 ,
+.Xr yomyomi\-subs 1 ,
+.Xr yomyomi\-update 1
+.Pp
+More examples:
+.Lk https://twwn.github.io/yomyomi/docs/settings.html

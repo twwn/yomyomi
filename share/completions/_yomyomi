@@ -1,0 +1,41 @@
+#compdef yomyomi yomyomi-subs yomyomi-update
+# zsh completion
+
+local -a options
+options=(
+    '(- *)'{-h,--help}'[show a summary]'
+    '(- *)--version[show the version]'
+)
+case $service in
+    yomyomi)
+        options+=(
+            '(-p --primary -t --text -i --image --quit)'{-p,--primary}'[use the text marked with the mouse]'
+            '(-p --primary -t --text -i --image --quit)'{-t+,--text=}'[use this text]:text:'
+            '(-p --primary -t --text -i --image --quit)'{-i+,--image=}'[use an image file]:image:_files'
+            '(-l --lang)'{-l+,--lang=}'[language of the text]:language:(ja he)'
+            '(-d --direction)'{-d+,--direction=}'[direction of Japanese text, from now on]:direction:((v\:vertical h\:horizontal auto\:"find out"))'
+            '(- *)--quit[end the background process]'
+        )
+        ;;
+    yomyomi-subs)
+        options+=(
+            '(-l --lang)'{-l+,--lang=}'[language that is spoken]:language:(ja he)'
+            '(-n --no-translation)'{-n,--no-translation}'[do not translate]'
+            '(-f --force)'{-f,--force}'[write the files of the last time again]'
+            '--mkv[write a copy of the video that contains the subtitles]'
+            '--srt[write SRT, without voices]'
+            '*:video:_files'
+        )
+        ;;
+    yomyomi-update)
+        options+=(
+            '(- *)--check[look for updates and print them]'
+            '(- *)--notify[the same, with a notification]'
+            '(- *)--fetch[download the models]'
+            '(- *)--join[make the models for Ollama]'
+            '(- *)--dictionaries[build the Japanese dictionaries again]'
+            '(- *)--adopt=[take over the versions in a file]:versions.json:_files'
+        )
+        ;;
+esac
+_arguments -s -S $options

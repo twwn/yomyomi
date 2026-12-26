@@ -1,0 +1,14 @@
+// For ~/.config/niri/config.kdl (niri 25.08 or newer). Mod is the Windows or Super key.
+
+// These go into the "binds" that are there. niri's own configuration uses both keys already: remove those lines
+binds {
+    // Select an area of the screen
+    Mod+U { spawn-sh "~/.local/bin/yomyomi"; }
+    // The text marked with the mouse
+    Mod+Shift+U { spawn-sh "~/.local/bin/yomyomi -p"; }
+}
+
+window-rule {
+    match app-id="^yomyomi(-update)?$"
+    open-floating true
+}

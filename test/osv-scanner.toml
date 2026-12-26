@@ -1,0 +1,6 @@
+# For Scorecard, which looks for known vulnerabilities in what requirements.txt names.
+
+[[IgnoredVulns]]
+id = "GHSA-rr9w-vmjp-9cg9"
+effectiveUntil = 2027-04-01  # by then there should be a Pillow without it
+reason = "Division in Pillow's ImageMath. Neither yomyomi nor what it installs uses that module."

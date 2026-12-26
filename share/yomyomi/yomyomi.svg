@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <title>yomyomi</title>
+  <!-- A speech bubble with よ (yo) and, where furigana stands, י (yod): the first letters of the name in both scripts -->
+  <path fill="#1d4675" d="M28 10H100A18 18 0 0 1 118 28V88A18 18 0 0 1 100 106H54L32 124V106H28A18 18 0 0 1 10 88V28A18 18 0 0 1 28 10Z"/>
+  <path fill="#2f6db3" d="M28 6H100A18 18 0 0 1 118 24V84A18 18 0 0 1 100 102H54L32 120V102H28A18 18 0 0 1 10 84V24A18 18 0 0 1 28 6Z"/>
+  <path fill="none" stroke="#f4efe3" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" d="M54 22V70C54 83 48 88 39 88C30 88 24 84 24 77C24 70 31 67 40 67C54 67 67 74 77 86M54 43H74"/>
+  <path fill="#ffb14d" d="M84 18H98Q109 18 109 30V37Q109 48 101 56L92 51Q97 44 97 33H84Z"/>
+</svg>

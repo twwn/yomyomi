@@ -1,0 +1,26 @@
+# The actions, and what the workflows and tests install with pip. A release has to be a week old:
+# a compromised one is usually found within days.
+#
+# requirements.in and constraints.txt are not here: yomyomi-update and the self-test,
+# with the models, find out whether a newer package works.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
+    groups:
+      actions:
+        patterns: ["*"]
+  # uv, not pip: pip's updater drops the markers that make one file serve every Python
+  - package-ecosystem: uv
+    directories: [/test, /.github/requirements]
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      tools:
+        patterns: ["*"]

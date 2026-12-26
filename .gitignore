@@ -1,0 +1,12 @@
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.venv/
+.coverage*
+!.coveragerc
+.hypothesis/
+pytest.xml
+# built by a trial run in this folder; not free for commercial use
+wordlist*.db*
+wordlist.lock

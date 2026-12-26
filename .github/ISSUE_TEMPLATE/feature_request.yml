@@ -1,0 +1,11 @@
+name: Feature request
+description: Something yomyomi should do.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What should it do
+      description: And what for. An example text or video helps.
+    validations:
+      required: true

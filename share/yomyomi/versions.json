@@ -1,0 +1,218 @@
+{
+ "date": "2026-12-26",
+ "models": [
+  {
+   "repo": "muscgab/manga-ocr-charspot-base",
+   "lang": "ja",
+   "rev": "7c923948cd77515fdec9c09c1d11d77ca318ac2c",
+   "for": "Japanese text recognition",
+   "files": [
+    "config.json",
+    "vocab.json",
+    "model.onnx",
+    "LICENSE",
+    "NOTICE.md"
+   ]
+  },
+  {
+   "repo": "rtr46/meiki.text.detect.v0",
+   "lang": "ja",
+   "rev": "a9cffa4f60cbf72ddb87edf19c6f98a01cd042e6",
+   "for": "finding Japanese lines",
+   "files": [
+    "meiki.text.detect.v0.1.960x544.onnx"
+   ],
+   "main": true
+  },
+  {
+   "repo": "rtr46/meiki.txt.recognition.v0",
+   "lang": "ja",
+   "rev": "a28cf5874dc2438ebb1c86336be26bcec51e3375",
+   "for": "horizontal Japanese text",
+   "files": [
+    "meiki.text.rec.v0.960x32.onnx",
+    "meiki.text.rec.v0.vertical.32x480.onnx"
+   ],
+   "main": true
+  },
+  {
+   "repo": "Miwa-Keita/zenz-v3.2-xsmall",
+   "lang": "ja",
+   "rev": "a5985b590c984e71d7d6088551aaec557508d4d2",
+   "for": "Japanese words that sound alike",
+   "files": [
+    "model.safetensors",
+    "vocab.json",
+    "merges.txt"
+   ]
+  },
+  {
+   "repo": "Rivok/paddleocr-hebrew",
+   "rev": "7643e3905750e310867252bc7c176c72b9895804",
+   "for": "Hebrew text recognition, and finding text in videos",
+   "files": [
+    "config.json",
+    "charset_v2f.txt",
+    "line-det/*",
+    "server-svtrv2/*"
+   ]
+  },
+  {
+   "repo": "dicta-il/dictabert-joint",
+   "lang": "he",
+   "rev": "7b1256fc0846e22d1af431eae299e2dcecee2778",
+   "for": "Hebrew words and forms",
+   "skip": [
+    "*.bin"
+   ]
+  },
+  {
+   "repo": "dicta-il/dictabert-lex",
+   "lang": "he",
+   "rev": "91b97a6125732f1c0dda7b479e48050b0fd01ab4",
+   "for": "Hebrew dictionary forms",
+   "skip": [
+    "*.bin"
+   ]
+  },
+  {
+   "repo": "dicta-il/wordlist",
+   "lang": "he",
+   "kind": "dataset",
+   "rev": "81a6b45a5696bf4bc5dfd981a2280f811a33ba46",
+   "for": "Hebrew roots and binyanim"
+  },
+  {
+   "repo": "dicta-il/dictabert-large-char-menaked",
+   "lang": "he",
+   "rev": "4dfc20b94565d7868e1c8c00bf039d38c071a062",
+   "for": "Hebrew nikud"
+  },
+  {
+   "repo": "Phonikud/phonikud-onnx",
+   "lang": "he",
+   "rev": "b806189fe1fc0085b1012b7560ffb5e8ecfd72a2",
+   "for": "Hebrew stress and sounds",
+   "files": [
+    "phonikud-1.0.int8.onnx"
+   ]
+  },
+  {
+   "repo": "thewh1teagle/piper-he-noa",
+   "lang": "he",
+   "rev": "23f8e06909e9a1e562a50f99df63e3785451379a",
+   "for": "Hebrew voice, female",
+   "files": [
+    "he_IL-noa-medium.onnx",
+    "he_IL-noa-medium.onnx.json"
+   ]
+  },
+  {
+   "repo": "Phonikud/phonikud-tts-checkpoints",
+   "lang": "he",
+   "rev": "ff64ba389a3833c49a85c58fc51a7060a6984b87",
+   "for": "Hebrew voice, male",
+   "files": [
+    "michael.onnx",
+    "model.config.json"
+   ]
+  },
+  {
+   "repo": "nvidia/Nemotron-3-Diarization",
+   "rev": "52a432672732425e4c19765b9fec9b5810e6f4ba",
+   "for": "telling the voices of a video apart",
+   "files": [
+    "*.json",
+    "model.safetensors"
+   ]
+  },
+  {
+   "repo": "CohereLabs/cohere-transcribe-2.0",
+   "lang": "ja",
+   "rev": "e7a14c47621a0b2f905fe22e42f601ac0e218201",
+   "for": "Japanese speech recognition",
+   "files": [
+    "*.json",
+    "alignment_tokenizer/*",
+    "chat_template.jinja",
+    "model.safetensors"
+   ]
+  },
+  {
+   "repo": "unsloth/gemma-4-12B-it-qat-GGUF",
+   "rev": "980b060c40a8539ac159e0501a3e0f66a6365af3",
+   "for": "faster translation",
+   "files": [
+    "mtp-gemma-4-12B-it.gguf"
+   ]
+  },
+  {
+   "repo": "pakutoma/jasmine-yomi-0.8b-GGUF",
+   "lang": "ja",
+   "rev": "0d9ea9a885c6da4269010eb3f437a8b08e3b30ff",
+   "for": "readings of Japanese words",
+   "files": [
+    "jasmine-yomi-0.8b-Q8_0.gguf",
+    "LICENSE",
+    "NOTICE"
+   ]
+  },
+  {
+   "repo": "openai/whisper-tiny",
+   "rev": "169d4a4341b33bc18d8881c4b69c2e104e1cc0af",
+   "for": "which language is spoken",
+   "files": [
+    "*.json",
+    "merges.txt",
+    "model.safetensors"
+   ]
+  },
+  {
+   "repo": "ivrit-ai/whisper-large-v3-turbo",
+   "lang": "he",
+   "rev": "f33172a8c3c6efbc040a7200e00835257cac0447",
+   "for": "Hebrew speech recognition",
+   "files": [
+    "*.json",
+    "merges.txt",
+    "model.safetensors"
+   ]
+  }
+ ],
+ "git": {
+  "repo": "muscgab/manga-ocr-charspot",
+  "rev": "eebd986149367f045b6525a9f59eb8e88a942440",
+  "for": "program for the Japanese recogniser",
+  "paths": [
+   "manga_ocr_charspot/",
+   "pyproject.toml"
+  ]
+ },
+ "packages": [
+  "torch",
+  "torchaudio",
+  "transformers",
+  "meikiocr",
+  "himotoki",
+  "budoux",
+  "phonikud",
+  "phonikud-onnx",
+  "soundfile",
+  "requests",
+  "pyarrow",
+  "numpy",
+  "onnx",
+  "onnxruntime",
+  "pyclipper",
+  "pillow",
+  "opencv-python-headless"
+ ],
+ "voicevox": {
+  "version": "0.26.2",
+  "sha256": "483633de02700cd918731538543a22ce895877aeb09450a990ff38af6e4c26c0"
+ },
+ "mecari": {
+  "version": "models-20261223",
+  "sha256": "68955f7727927082857a9aa70e67cd40dfe916f0de6379a8996146db7a1031b9"
+ }
+}

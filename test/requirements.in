@@ -1,0 +1,13 @@
+# For the tests in this folder: uv run --python 3.14 --with-requirements test/requirements.txt pytest
+# docs/development.md says how the .txt is written.
+budoux
+coverage
+himotoki
+hypothesis
+numpy
+opencv-python-headless
+phonikud
+pillow
+pytest
+pytest-xdist
+requests

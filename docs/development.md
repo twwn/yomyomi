@@ -97,6 +97,7 @@ Install | the installation without models and voices, on a new Ubuntu with the p
 Fuzzing | [Atheris](#fuzzing), for two minutes
 CodeQL, Scorecard | security of the code and of the workflows
 Pages | the [website](#the-website); for a pull request only whether it can be built
+Release | a new tag becomes a [release](#release)
 Workflows | actionlint and zizmor
 
 In a private repository CodeQL, Scorecard and the publishing of the website are skipped.
@@ -248,8 +249,10 @@ Nothing is built: `git pull` and `./install.sh` bring users the state of `main`.
 ```bash
 git tag -a 26.12 -m "yomyomi 26.12"
 git push origin 26.12
-gh release create 26.12 --verify-tag --title "yomyomi 26.12" --notes "What is new: https://github.com/twwn/yomyomi/blob/26.12/ChangeLog.md"
 ```
+
+The tag starts the workflow Release: it makes the release on GitHub, with the section of `ChangeLog.md` as its text.
+To read that text before: `.github/scripts/release-notes.py 26.12`.
 
 ## Packages for distributions
 

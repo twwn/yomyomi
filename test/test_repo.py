@@ -256,3 +256,17 @@ def test_the_keys_in_the_docs_are_those_of_the_examples():
     for name in "sway.conf", "hyprland.lua", "niri.kdl", "labwc.xml":
         _, lines = (REPO / "examples" / name).read_text(encoding="utf-8").split("\n\n", 1)
         assert lines in text, name
+
+
+def test_every_release_has_its_notes():
+    """The page of a release on GitHub cannot follow a link that starts from a folder."""
+    script = REPO / ".github/scripts/release-notes.py"
+    changelog = (REPO / "ChangeLog.md").read_text(encoding="utf-8")
+    for version in re.findall("^## (.+)$", changelog, re.MULTILINE):
+        notes = subprocess.run(
+            [sys.executable, script, version], capture_output=True, encoding="utf-8", check=True
+        ).stdout
+        assert "\n## " not in notes
+        assert [x for x in re.findall(r"\]\(([^)]+)\)", notes) if not x.startswith("https://")] == []
+    unknown = subprocess.run([sys.executable, script, "1.0"], capture_output=True, encoding="utf-8")
+    assert unknown.returncode == 1 and "no section 1.0" in unknown.stderr

@@ -254,6 +254,8 @@ git push origin 26.12
 The tag starts the workflow Release: it makes the release on GitHub, with the section of `ChangeLog.md` as its text.
 To read that text before: `.github/scripts/release-notes.py 26.12`.
 
+Its files are the source as `.tar.xz`, `SHA256SUMS`, and the attestation of the archive (`.sigstore.json`, the same again as `.intoto.jsonl`).
+
 ## Packages for distributions
 
 There is none that we know of. What a packager has to know:
@@ -262,6 +264,7 @@ There is none that we know of. What a packager has to know:
 - One reason: `yomyomi-update` writes into the folder of the program. It holds the Python packages, the dictionaries and the versions in use.
 - The installer only reads the folder that it is in. So a package can bring this repository and [its dependencies](install.md#packages), and leave `./install.sh` to the user. Nobody has tried that.
 - The windows start with `/usr/bin/python3`, and need the GTK of that one.
+- Each [release](https://github.com/twwn/yomyomi/releases) has the source as `.tar.xz`, with an attestation.
 - Nothing has to be compiled. The man pages are in `share/man`, the completions for shells in `share/completions`.
 - The models, voices and dictionaries are not in the repository. Some are for non-commercial use only: [THIRD-PARTY.md](../THIRD-PARTY.md).
 

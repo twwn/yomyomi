@@ -132,6 +132,13 @@ It downloads about 26 GB, for one language 18 to 19 GB, and shows what it is doi
 Stopped or failed, it can be run again: what is there is not downloaded twice, and updates are kept.
 Keep the folder `yomyomi`: updates and the removal start from it.
 
+Without git: take `yomyomi-….tar.xz` from the [latest release](https://github.com/twwn/yomyomi/releases/latest), and for an update the next one.
+This shows that GitHub built it from this repository:
+
+```bash
+gh attestation verify yomyomi-*.tar.xz --repo twwn/yomyomi
+```
+
 Section | What it does
 --------|-------------
 `check` | looks whether everything needed is there; always runs first

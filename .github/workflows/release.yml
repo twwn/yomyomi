@@ -2,6 +2,9 @@ name: Release
 
 # A tag such as 26.12 or 26.12.1 becomes a release on GitHub, with its section of ChangeLog.md as the text.
 # Without such a section there is no release: the run fails.
+#
+# Its files: the source as yomyomi-26.12.tar.xz, SHA256SUMS, and the attestation that the archive was built here
+# from this tag. GitHub adds its own "Source code" archives, which nothing attests.
 
 on:
   push:
@@ -26,14 +29,33 @@ jobs:
     timeout-minutes: 10
     permissions:
       contents: write
+      id-token: write # proves to Sigstore which workflow signs
+      attestations: write
+    env:
+      TAG: ${{ github.ref_name }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Release
+      - name: the text and the files
+        run: |
+          .github/scripts/release-notes.py "$TAG" > notes.md
+          mkdir release
+          git archive --prefix="yomyomi-$TAG/" HEAD | xz -9e > "release/yomyomi-$TAG.tar.xz"
+          (cd release && sha256sum -- * | tee SHA256SUMS)
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        id: provenance
+        with:
+          subject-path: release/yomyomi-*.tar.xz
+      # As a file too: for a check without asking GitHub, and where tools such as Scorecard look for a signature.
+      # One line of JSON, so it is also the *.intoto.jsonl that SLSA's provenance is looked for as.
+      - name: the attestation as a file
+        env:
+          BUNDLE: ${{ steps.provenance.outputs.bundle-path }}
+        run: |
+          cp "$BUNDLE" "release/yomyomi-$TAG.sigstore.json"
+          cp "$BUNDLE" "release/yomyomi-$TAG.intoto.jsonl"
+      - name: the release
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ github.ref_name }}
-        run: |
-          .github/scripts/release-notes.py "$TAG" > "$RUNNER_TEMP/notes.md"
-          gh release create "$TAG" --verify-tag --title "yomyomi $TAG" --notes-file "$RUNNER_TEMP/notes.md"
+        run: gh release create "$TAG" --verify-tag --title "yomyomi $TAG" --notes-file notes.md release/*

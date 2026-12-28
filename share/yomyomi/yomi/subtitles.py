@@ -5,7 +5,6 @@ import bisect
 import collections
 import contextlib
 import itertools
-import math
 import os
 import re
 import subprocess
@@ -30,6 +29,7 @@ MARK = "; made by yomyomi-subs"  # in the files that write_ass writes
 FOUR = "ffe45c", "5fe3ea", "ff8a6a", "93a0ff"  # differ from each other and from white for colour-blind eyes too
 COLOURS = FOUR * 2  # of the voices; the second four are underlined
 PER_LETTER = {"en": 0.06} | {lang: known.pace for lang, known in KNOWN.items()}  # seconds that a line stays at least
+WIDEST = 20_000  # letters of a line in a file, with its tags: what has more is damaged, and would take minutes
 MARKS = re.compile("[\u200e\u200f\u202a-\u202e\u2066-\u2069\ufeff]")
 
 
@@ -192,7 +192,7 @@ def in_unicode(path, folder):
 
 def seconds(clock):
     h, m, s = map(float, clock.split(":"))
-    if not math.isfinite(t := h * 3600 + m * 60 + s):  # "nan", or hundreds of digits
+    if not abs(t := h * 3600 + m * 60 + s) < 1e6:  # eleven days; and "nan" is not less than anything
         raise ValueError
     return t
 
@@ -211,7 +211,7 @@ def parse_ass(text):
     found, signs = [], []
     for line in text.split("\n"):  # splitlines() would also cut at signs inside a text
         fields = line[9:].split(",", 9)
-        if not line.startswith("Dialogue:") or len(fields) < 10:
+        if not line.startswith("Dialogue:") or len(fields) < 10 or len(line) > WIDEST:
             continue
         _, start, end, style, name, _, _, _, _, said = fields
         if re.search(r"\\p[1-9]|\\move\(", said) or DECORATION.search(style):

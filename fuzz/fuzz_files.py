@@ -3,7 +3,6 @@ damaged. Any exception is a finding, and so is a line whose times make no sense.
 
 docs/development.md#fuzzing says how to run it. .github/workflows/fuzzing.yml does."""
 
-import math
 import os
 import sys
 import tempfile
@@ -23,15 +22,24 @@ with atheris.instrument_imports(include=["yomi"]):
 
 
 def check(lines):
-    for start, end, text, *_ in lines:
-        if not (math.isfinite(start) and math.isfinite(end) and start <= end and text.strip()):
-            raise ValueError(f"not a line: {start} {end} {text!r}")
+    """What strip.py and prepare.py count on: a time that passes, a text, one of eight colours, and the order."""
+    for start, end, text, *voice in lines:
+        if not (-1e6 < start < end < 1e6 and text.strip() and {*voice} <= {None, *range(8)}):
+            raise ValueError(f"not a line: {start} {end} {text!r} {voice}")
+    starts = [x[0] for x in lines]
+    if starts != sorted(starts):
+        raise ValueError(f"not in order: {starts}")
 
 
 def read(data):
-    text = data.decode("utf-8", "replace")
+    file = Path(folder.name, "file")
+    file.write_bytes(data)
+    with open(subtitles.in_unicode(str(file), folder.name), encoding="utf-8-sig", errors="replace") as f:
+        text = f.read()
     for lines in lyrics.parse_lrc(text).values():
         check(lines)
+        if not lines or lines[0][0] < 0:  # without lines it would hide the next file
+            raise ValueError(f"nothing, or before the beginning: {lines}")
     check(subtitles.parse_ass(text))
 
 

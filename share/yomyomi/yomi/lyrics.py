@@ -22,6 +22,7 @@ API = "https://lrclib.net/api/search?"
 MARK = "[re:lrclib.net"  # in the files that write_lrc writes, with a checksum
 MOST = 900  # seconds; what is longer is not one song
 LONGEST = 10  # seconds that a line stays at most, where nothing says that it has ended
+WIDEST = 5000  # letters of a line in a file: what has more is damaged, and would take minutes and the whole memory
 REQUESTS = 8  # for one song at most: the service has a limit
 # No more digits: a damaged file can have more than a number can hold
 STAMP = re.compile(r"\[(\d{1,4}):(\d\d(?:[.:]\d+)?)\]")
@@ -42,6 +43,8 @@ def parse_lrc(text):
     offset = re.search(r"\[offset:\s*([+-]?\d{1,9})(?!\d)", text)
     said = collections.defaultdict(list)
     for line in text.lstrip("\ufeff").splitlines():
+        if len(line) > WIDEST:
+            continue
         stamps, words = re.match(r"((?:\s*\[[^\]]*\])*)(.*)", line).groups()
         # times inside of a line are those of its words; the last may be its end
         after = STAMP.search(words, max(0, words.rfind("[")))
@@ -59,12 +62,13 @@ def parse_lrc(text):
             columns[i].append((start, end, words))
     found = collections.defaultdict(dict)
     for lines in columns.values():
-        lang = guess(" ".join(x[2] for x in lines))
+        lang = guess(" ".join(dict.fromkeys(x[2] for x in lines)))  # once what is sung a hundred times
         for start, end, words in lines if lang else ():
             before = found[lang].get(start)
             found[lang][start] = start, end, f"{before[2]} {words}" if before else words  # two voices at once
     earlier = int(offset[1]) / 1000 if offset else 0
-    return {lang: moved(sorted(lines.values()), -earlier) for lang, lines in found.items()}
+    in_time = ((lang, moved(sorted(lines.values()), -earlier)) for lang, lines in found.items())
+    return {lang: lines for lang, lines in in_time if lines}  # a wrong offset can leave none
 
 
 def in_seconds(m):
@@ -86,7 +90,8 @@ def guess(text):
 
 def moved(lines, by):
     """The lines that much later, without those that would end before the beginning."""
-    return [(max(0, round(a + by, 2)), round(b + by, 2), *rest) for a, b, *rest in lines if b + by > 0.01]
+    then = ((max(0, round(a + by, 2)), round(b + by, 2), *rest) for a, b, *rest in lines if b + by > 0.01)
+    return [x for x in then if x[0] < x[1]]  # one of a hundredth can be rounded to nothing
 
 
 def write_lrc(path, lines, english, title, artist):

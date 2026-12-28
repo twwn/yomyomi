@@ -29,6 +29,22 @@ def test_damaged_numbers(digits):
     assert lyrics.parse_lrc(text) == {"ja": [(1.0, 2.5, "雨が降る")]}
 
 
+def test_a_line_of_a_hundredth_does_not_lose_its_time():
+    lines = lyrics.parse_lrc("[offset:5]\n[00:02.00]雨が降る\n[00:02.01]夜に\n[00:03.00]\n")["ja"]
+    assert [x[2] for x in lines] == ["夜に"]
+
+
+def test_a_wrong_offset_leaves_no_language_without_lines():
+    assert lyrics.parse_lrc("[offset:99999]\n[00:01.00]雨が降る\n") == {}
+
+
+def test_damaged_lines_take_no_time_and_no_memory():
+    much = "".join(f"[{i // 60:02}:{i % 60:02}]" for i in range(5000)) + "雨" * 20_000
+    assert lyrics.parse_lrc(f"{much}\n[00:01.00]{'[' * 100_000}\n[00:01.00]雨が降る\n[00:02.00]\n") == {
+        "ja": [(1.0, 2.0, "雨が降る")]
+    }
+
+
 def test_a_line_that_is_sung_twice():
     assert lyrics.parse_lrc("[00:01.00][00:09.00]ララララと歌う")["ja"] == [
         (1.0, 9.0, "ララララと歌う"),

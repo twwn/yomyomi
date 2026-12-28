@@ -1,4 +1,5 @@
-# Words of the two formats, and odd numbers: libFuzzer puts them into its files. Letters outside of ASCII are bytes in UTF-8.
+# Words of the two formats, odd numbers, and the first two bytes of UTF-16: libFuzzer puts them into its files.
+# Letters outside of ASCII are bytes in UTF-8.
 "[00:01.00]"
 "[00:01:50]"
 "<00:02.10>"
@@ -24,3 +25,4 @@
 "\xe4\xbb\x8a\xe6\x97\xa5\xe3\x81\xaf"
 "\xd7\xa9\xd7\x9c\xd7\x95\xd7\x9d"
 "rain"
+"\xff\xfe"

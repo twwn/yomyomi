@@ -8,14 +8,18 @@ on:
     branches: [main]
     paths:
       - "fuzz/**"
+      - "share/yomyomi/yomi/languages.py"
       - "share/yomyomi/yomi/lyrics.py"
+      - "share/yomyomi/yomi/settings.py"
       - "share/yomyomi/yomi/subtitles.py"
       - ".github/requirements/fuzz.txt"
       - ".github/workflows/fuzzing.yml"
   pull_request:
     paths:
       - "fuzz/**"
+      - "share/yomyomi/yomi/languages.py"
       - "share/yomyomi/yomi/lyrics.py"
+      - "share/yomyomi/yomi/settings.py"
       - "share/yomyomi/yomi/subtitles.py"
       - ".github/requirements/fuzz.txt"
       - ".github/workflows/fuzzing.yml"

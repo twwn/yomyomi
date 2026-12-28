@@ -26,6 +26,7 @@ def test_ass():
 
 def test_layers_of_one_line():
     text = HEAD + event("0:00:01.00", "0:00:02.00", "雨") + event("0:00:01.50", "0:00:03.00", "雨")
+    text += event("0:00:01.60", "0:00:01.80", "雨")
     assert subtitles.parse_ass(text) == [(1.0, 3.0, "雨", None)]
 
 
@@ -196,6 +197,8 @@ def test_captions_that_all_have_a_place_are_read():
         ("0:00:nan", "0:00:03.00", "雪"),
         ("0:00:02.00", "0:00:inf", "雪"),
         ("0:00:02.00", f"{'9' * 400}:00:00", "雪"),
+        ("0:00:02.00", f"{'9' * 303}:00:00", "雪"),
+        ("0:00:02.00", "0:00:03.00", "{" * 100_000 + "雪"),
     ],
 )
 def test_what_is_no_line(start, end, text):

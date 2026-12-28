@@ -44,7 +44,7 @@ STAMPS = st.sampled_from(
 def test_any_text_can_be_a_file_with_lyrics(text):
     for lang, found in lyrics.parse_lrc(text).items():
         assert lang in ("ja", "he", "en") and found == sorted(found)
-        assert all(0 <= start <= end and words.strip() for start, end, words in found)
+        assert all(0 <= start < end and words.strip() for start, end, words in found)
 
 
 @given(times(st.sampled_from(["雨が降る夜に", "傘を持って", "君のことを"])))
@@ -54,6 +54,12 @@ def test_lyrics_come_back_as_they_were_written(tmp_path_factory, song):
     with open(path, encoding="utf-8") as f:
         found = lyrics.parse_lrc(f.read()).get("ja", [])
     assert [(start, words) for start, _, words in found] == [(start, words) for start, _, words in song]
+
+
+@given(st.integers(0, 90000), st.sampled_from([1, 2, 500]), st.integers(-10000, 10000))
+def test_a_line_that_is_moved_still_takes_time(start, long, by):
+    found = lyrics.moved([(start / 100, (start + long) / 100, "猫")], by / 1000)
+    assert all(0 <= a < b for a, b, _ in found)
 
 
 CLOCK = st.sampled_from(["0:00:01.00", "0:00:02.50", "1:00:00.00", "", "x", "0:00", "-1:00:00.00"])

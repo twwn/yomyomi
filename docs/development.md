@@ -64,11 +64,11 @@ YOMYOMI_TEST_ALL=1 ~/yomyomi-tests/bin/python -m coverage run -m pytest -n 6 --d
 
 ```bash
 mkdir -p /tmp/yomyomi-fuzz
-uv run --python 3.14 --with-requirements .github/requirements/fuzz.txt python fuzz/fuzz_files.py /tmp/yomyomi-fuzz fuzz/corpus -dict=fuzz/files.dict -max_total_time=120 -artifact_prefix=/tmp/yomyomi-fuzz/
+uv run --python 3.14 --with-requirements .github/requirements/fuzz.txt python fuzz/fuzz_files.py /tmp/yomyomi-fuzz fuzz/corpus -dict=fuzz/files.dict -max_total_time=120 -timeout=10 -artifact_prefix=/tmp/yomyomi-fuzz/
 ```
 
-- What it finds is a file `crash-…` in that folder. With its path instead of the folders, only that file is read.
-- A finding becomes a test in `test_lyrics.py` or `test_subtitles.py`.
+- What it finds is a file in that folder: `crash-…`, or `timeout-…` for one that takes longer than 10 seconds. On GitHub it is in the artifact `found` of the run. With its path instead of the two folders, only that file is read.
+- A finding becomes a test in `test_lyrics.py` or `test_subtitles.py`, and a small file in `fuzz/corpus`: `test_fuzz.py` reads them all, without Atheris.
 
 ### Examples
 

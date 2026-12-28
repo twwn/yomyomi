@@ -103,7 +103,8 @@ def test_the_man_pages(install):
 def test_the_version_is_noted(install):
     release = re.search(r"^## (.+)$", (REPO / "ChangeLog.md").read_text(encoding="utf-8"), re.MULTILINE)[1]
     install.programs.put("git", "echo 1a2b3c4")
-    for expected in f"{release} (1a2b3c4)", release:  # without git, as from an archive
+    commit = " (1a2b3c4)" if (REPO / ".git").exists() else ""  # these tests may run from an archive, too
+    for expected in release + commit, release:  # then without git
         assert install("program") == 0, install.told
         for name in "yomyomi", "yomyomi-update":
             r = subprocess.run(

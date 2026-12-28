@@ -183,6 +183,18 @@ def test_errors_go_through_log_py():
             assert not re.search(r"file=sys\.stderr|sys\.stderr\.write|import (traceback|logging)\b", text), path
 
 
+def test_the_docs_name_the_checks_that_run_on_github():
+    text = (REPO / "docs/development.md").read_text(encoding="utf-8")
+    block = re.search(r"^## Checks\n\n```bash\n(.+?)```", text, re.MULTILINE | re.DOTALL)[1]
+    named = [x.removeprefix("uv run --with-requirements .github/requirements/lint.txt ") for x in block.splitlines()]
+    job = (REPO / ".github/workflows/tests.yml").read_text(encoding="utf-8").partition("\n  lint:\n")[2]
+    runs = [
+        re.sub(" --(check|output-format=github)$", "", x) for x in re.findall(r"^ +- run: (.+)$", job, re.MULTILINE)
+    ]
+    assert runs[0].startswith("python -m pip install")
+    assert [x for x in named if "pytest" not in x] == runs[1:]
+
+
 def test_all_name_the_same_python():
     """The version in install.sh is the one that counts."""
     (version,) = re.findall(r"uv venv .*--python (\S+)", (REPO / "install.sh").read_text(encoding="utf-8"))

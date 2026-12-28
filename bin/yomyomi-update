@@ -154,11 +154,20 @@ def uv_environment():
         return dict(os.environ)
 
 
+def write_whole(path, text):
+    """The file is the old one or the new one, never half of it: on a full disk nothing is left of the new one."""
+    new = f"{path}.new"
+    try:
+        write_text(new, text)
+        os.replace(new, path)
+    except BaseException:
+        with contextlib.suppress(FileNotFoundError):
+            os.unlink(new)
+        raise
+
+
 def write_json(path, data):
-    os.makedirs(os.path.dirname(path), exist_ok=True)
-    with open(f"{path}.new", "w", encoding="utf-8") as f:
-        json.dump(data, f, indent=1, ensure_ascii=False)
-    os.replace(f"{path}.new", path)
+    write_whole(path, json.dumps(data, indent=1, ensure_ascii=False))
 
 
 def size_text(n):
@@ -699,8 +708,7 @@ class Update:
         freeze = subprocess.run(
             ["uv", "pip", "freeze", "--python", PYTHON], capture_output=True, text=True, check=True
         ).stdout
-        write_text(f"{PACKAGES_BEFORE}.new", freeze)
-        os.replace(f"{PACKAGES_BEFORE}.new", PACKAGES_BEFORE)
+        write_whole(PACKAGES_BEFORE, freeze)
         end_yomyomi()
         self.run(
             ["uv", "pip", "install", "--upgrade", "--python", PYTHON, *versions()["packages"]], env=uv_environment()

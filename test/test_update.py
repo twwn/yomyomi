@@ -1,4 +1,5 @@
 import datetime
+import errno
 import glob
 import hashlib
 import json
@@ -154,6 +155,17 @@ def test_a_failed_update_returns(update):
         and not os.path.exists(f"{update.DICTIONARIES}.new")
         and not os.path.exists(update.UNFINISHED)
     )
+
+
+def test_a_full_disk_leaves_the_old_file(update, tmp_path):
+    path = tmp_path / "state/pending.json"
+    update.write_json(path, {"updates": []})
+    before = path.read_text(encoding="utf-8")
+    (path.parent / "pending.json.new").symlink_to("/dev/full")  # where every write fails as on a full disk
+    with pytest.raises(OSError) as error:
+        update.write_json(path, {"updates": ["much"]})
+    assert error.value.errno == errno.ENOSPC  # its text is in the language of the system
+    assert path.read_text(encoding="utf-8") == before and os.listdir(path.parent) == ["pending.json"]
 
 
 def test_what_cannot_return_is_told(update):

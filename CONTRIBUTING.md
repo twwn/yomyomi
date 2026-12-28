@@ -22,7 +22,7 @@ If a change touches what uses the models, the [self-test](docs/development.md#wi
 
 ## Change
 
-- One change per pull request. A fix comes with a test that fails without it, or an [example](docs/development.md#examples) if it needs the models.
+- One change per pull request. A fix or a new feature comes with a test that fails without it, or an [example](docs/development.md#examples) if it needs the models.
 - Docs under `docs/` follow the change, and so do the [man pages](docs/development.md#the-man-pages).
 - Commit subjects start with a type (`fix:`, `feat:`, `perf:`, `refactor:`, `test:`, `docs:`, `build:`, `chore:`) and say what was wrong.
 - Write briefly: one fact per line.

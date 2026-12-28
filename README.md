@@ -8,8 +8,10 @@
 More languages are welcome, such as Chinese or Arabic: [what one needs](docs/development.md#another-language).
 
 [![Tests](https://github.com/twwn/yomyomi/actions/workflows/tests.yml/badge.svg)](https://github.com/twwn/yomyomi/actions/workflows/tests.yml)
+[![Latest release](https://img.shields.io/github/v/release/twwn/yomyomi?sort=date)](https://github.com/twwn/yomyomi/releases/latest)
 [![Python 3.14+](https://img.shields.io/badge/python-3.14%2B-blue)](https://www.python.org/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/twwn/yomyomi/badge)](https://scorecard.dev/viewer/?uri=github.com/twwn/yomyomi)
 
 ![A page of a Japanese book in vertical columns; beside it the window with the sentence, furigana, a translation and the words](docs/images/window-japanese.avif)
 
